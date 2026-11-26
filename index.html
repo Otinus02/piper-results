@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>PiPER · 학습 현황</title>
+<style>
+:root{color-scheme:dark;--paper:oklch(20.5% .006 255);--surface:oklch(23.5% .006 255);--sidebar:oklch(18% .006 255);--subtle:oklch(26.5% .008 255);--hover:oklch(30% .010 255);--ink:oklch(90% .007 255);--muted:oklch(71% .015 255);--rule:oklch(34% .010 255);--rule-strong:oklch(46% .016 255);--accent:oklch(76% .11 252);--accent-soft:oklch(29% .04 255);--good:oklch(77% .12 160);--bad:oklch(76% .12 25);--warning:oklch(80% .12 80);--font:"Segoe UI","Malgun Gothic","Apple SD Gothic Neo",sans-serif;--mono:"Cascadia Code",Consolas,monospace}
+*{box-sizing:border-box;scrollbar-color:var(--rule-strong) var(--subtle);scrollbar-width:thin}
+body{margin:0;background:var(--paper);color:var(--ink);font:14px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit}button,select{min-height:40px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--surface);padding:8px 12px}button{cursor:pointer}button:hover,select:hover{background:var(--subtle)}button:active{background:var(--hover)}button:disabled,select:disabled{color:var(--muted);opacity:.6;cursor:not-allowed}select{max-width:100%;cursor:pointer}input{accent-color:var(--accent);caret-color:var(--accent)}a{color:var(--accent);text-underline-offset:3px}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--accent);outline-offset:3px}::selection{background:var(--accent-soft);color:var(--accent)}
+h1,h2,h3{font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:0}h1{font-size:24px}h2{font-size:18px}h3{font-size:15px}p{margin:8px 0 16px;max-width:78ch}small,.small{font-size:12px}.muted{color:var(--muted)}.good{color:var(--good)}.bad{color:var(--bad)}.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}[hidden]{display:none!important}
+.skip{position:absolute;left:-9999px}.skip:focus{left:16px;top:8px;z-index:5;background:var(--surface);padding:8px 12px}
+.shell{display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh}.sidebar{position:sticky;top:0;height:100vh;padding:32px 16px 20px;background:var(--sidebar);border-right:1px solid var(--rule);display:flex;flex-direction:column;gap:24px;overflow:auto}.brand{padding:0 8px}.brand strong{display:block;font-size:22px;font-weight:650;letter-spacing:-.03em}.brand span{display:block;color:var(--muted);font-size:13px}.run-choice{border:1px solid var(--rule);border-radius:8px;padding:12px;background:var(--accent-soft)}.run-choice strong{display:block;font-size:14px;color:var(--accent)}.run-choice span{display:block;font-size:12px;color:var(--muted);margin-top:4px;overflow-wrap:anywhere}.side-detail{border-top:1px solid var(--rule);padding:18px 12px 0}.side-detail h2{font-size:12px;color:var(--muted);margin-bottom:12px;letter-spacing:0}.side-detail dl{margin:0;font-size:13px;display:grid;grid-template-columns:1fr auto;gap:9px}.side-detail dt{color:var(--muted)}.side-detail dd{margin:0;font-variant-numeric:tabular-nums}.side-note{font-size:12px;color:var(--muted);margin:14px 0 0}.side-footer{margin-top:auto;border-top:1px solid var(--rule);padding:16px 8px 0;font-size:12px;color:var(--muted)}
+.workspace{padding:32px 36px 24px;min-width:0;max-width:1680px;width:100%}.page-header{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;padding-bottom:20px}.page-header p{margin:8px 0 0;color:var(--muted);font-size:13px}.refresh-controls{display:flex;align-items:center;gap:12px;flex-shrink:0}.auto-control{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);white-space:nowrap}.auto-control input{width:16px;height:16px;margin:0}.updated{font-size:12px;color:var(--muted);text-align:right;margin-top:7px;font-variant-numeric:tabular-nums}.tabs{display:flex;gap:24px;border-bottom:1px solid var(--rule);overflow-x:auto}.tabs button{border:0;border-bottom:2px solid transparent;border-radius:0;background:transparent;color:var(--muted);padding:10px 0 13px;white-space:nowrap;font-size:13px}.tabs button:hover{color:var(--ink)}.tabs button[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent);font-weight:600}.view{padding-top:26px}.notice{padding:12px 16px;border:1px solid var(--rule-strong);border-radius:8px;background:var(--subtle);margin-top:18px;font-size:13px;overflow-wrap:anywhere}.notice.error{color:var(--warning)}.notice strong{display:block;margin-bottom:4px}.section-head{display:flex;align-items:flex-start;justify-content:space-between;gap:24px;margin-bottom:16px}.section-head p{font-size:13px;color:var(--muted);margin-bottom:0}.control{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--muted);min-width:185px}.control select{font-size:13px;color:var(--ink)}
+.subsection{margin-top:28px}.table-wrap{overflow:auto;max-width:100%;border:1px solid var(--rule);border-radius:12px;background:var(--surface)}table{border-collapse:collapse;width:100%;font-size:13px;font-variant-numeric:tabular-nums}th,td{padding:12px 14px;border-bottom:1px solid var(--rule);vertical-align:middle;text-align:right;white-space:nowrap}thead th{background:var(--subtle);color:var(--muted);font-size:12px;font-weight:500;position:sticky;top:0;z-index:1}th:first-child,td:first-child{text-align:left}tbody th{font-weight:500}tbody tr:last-child>*{border-bottom:0}tbody tr:hover{background:var(--subtle)}th small{display:block;font-weight:400}td small{display:block;color:var(--muted);font-size:11px}.policy-table{min-width:580px}.best-row{background:var(--accent-soft)}.badge{display:inline-block;margin-left:6px;color:var(--accent);font-size:11px;font-weight:500}.empty{padding:42px 20px;border:1px dashed var(--rule-strong);border-radius:12px;text-align:center;color:var(--muted)}.empty h3{font-size:16px;color:var(--ink);margin:0 0 8px}.empty p{font-size:13px;margin:0 auto;max-width:64ch}.hint{font-size:12px;color:var(--muted);margin:12px 0 0;max-width:96ch}.chart-panel{border:1px solid var(--rule);border-radius:12px;background:var(--surface);padding:18px 20px;margin-bottom:22px}.chart-scroll{overflow-x:auto}.chart-hint{display:none}.chart{display:block;width:100%;min-width:850px;height:auto}.chart text{font:12px var(--font);fill:var(--muted)}.chart .grid{stroke:var(--rule);stroke-width:1;stroke-dasharray:3 5}.chart .series{fill:none;stroke-width:2}.legend{display:flex;gap:20px;flex-wrap:wrap;font-size:12px;margin-top:8px}.legend span{display:flex;align-items:center;gap:7px}.legend i{width:20px;border-top:2px solid currentColor}.table-tools{display:flex;gap:8px;align-items:center}.table-tools button{min-height:34px;font-size:12px;padding:5px 10px}.phase-meta{display:flex;gap:24px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin:18px 0}.phase-meta strong{font-weight:500;color:var(--ink)}details{border-bottom:1px solid var(--rule);padding:16px 0}summary{cursor:pointer;font-weight:500;font-size:13px;padding:4px 0}summary:hover{color:var(--accent)}details .table-wrap{margin-top:14px}.workspace-footer{border-top:1px solid var(--rule);margin-top:36px;padding-top:16px;font-size:12px;color:var(--muted)}.workspace-footer p{margin:0;max-width:100ch}.selection-note{font-size:12px;color:var(--muted);margin:12px 0 20px}.final-table{min-width:600px}.final-table th:last-child,.final-table td:last-child{text-align:left}.long-error{white-space:normal;overflow-wrap:anywhere;min-width:240px;max-width:600px}
+#view-epochs > .hint,#view-epochs > details > .hint{max-width:none;word-break:keep-all;overflow-wrap:anywhere}
+@media(min-width:1800px){.workspace{padding:40px 48px}}
+@media(max-width:1150px){.workspace{padding:26px 24px}.page-header{flex-direction:column;gap:16px}.header-controls{display:flex;align-items:center;gap:16px}.updated{margin:0}}
+@media(max-width:800px){.chart-hint{display:block}.shell{display:block}.sidebar{position:static;height:auto;padding:16px;gap:14px;border-right:0;border-bottom:1px solid var(--rule)}.brand{display:flex;align-items:baseline;gap:10px;padding:0}.brand strong{font-size:18px}.brand span{font-size:12px}.run-choice{padding:8px 12px}.run-choice strong{font-size:13px}.run-choice span{font-size:11px}.side-detail,.side-footer{display:none}.workspace{padding:22px 16px}.page-header{padding-bottom:18px}.page-header h1{font-size:22px}.page-header p{font-size:12px}.header-controls{width:100%;justify-content:space-between;gap:10px}.refresh-controls{gap:10px}.updated{font-size:11px;max-width:125px}.auto-control{font-size:11px}.tabs{gap:20px}.tabs button{font-size:12px}.section-head{flex-direction:column;gap:14px}.control{min-width:0;width:100%}.control select{width:100%}.view{padding-top:22px}.chart-panel{padding:14px 8px}.empty{padding:34px 16px}.table-tools{align-self:flex-start}.workspace-footer{margin-top:28px}.phase-meta{gap:8px 18px}}
+
+@media(max-width:800px){.header-controls{flex-wrap:wrap}.updated{text-align:left;max-width:none}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+.run-list{display:flex;flex-direction:column;gap:8px}.run-list .run-choice{display:block;text-decoration:none;background:transparent;color:var(--ink)}.run-list .run-choice:hover{background:var(--hover)}.run-list .run-choice strong{color:inherit}.run-list .run-choice[aria-current="page"]{background:var(--accent-soft);color:var(--accent)}
+.test-progress{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:16px 0 8px;font-size:14px}.test-progress progress{width:min(320px,100%);height:8px;accent-color:var(--accent)}.test-counts{display:flex;gap:12px 24px;flex-wrap:wrap;margin:10px 0 24px;color:var(--muted);font-size:13px}.test-counts strong{color:var(--ink);font-weight:600}.test-filters{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0}.test-filters .control{min-width:180px}.test-group{margin:28px 0 36px}.test-group-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px}.test-group-heading h3{margin:0;font-size:17px}.test-group-heading span{font-size:12px;color:var(--muted)}.test-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px}.test-case{min-width:0;border:1px solid var(--rule);border-radius:12px;background:var(--surface);overflow:hidden}.test-case figure{margin:0;background:var(--sidebar)}.test-case figure img,.test-case figure svg{display:block;width:100%;aspect-ratio:1;object-fit:contain}.test-case figcaption{padding:6px 12px;color:var(--muted);font-size:11px;border-bottom:1px solid var(--rule)}.test-case-body{padding:14px}.test-case-head{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.test-case h4{margin:0;font-size:14px}.test-state{font-size:12px;white-space:nowrap;color:var(--muted)}.test-state.success{color:var(--good)}.test-state.failure{color:var(--bad)}.test-state.running{color:var(--accent)}.test-state.operational_error{color:var(--warning)}.test-case p{font-size:12px;margin:8px 0;color:var(--muted);overflow-wrap:anywhere}.test-case .case-result{color:var(--ink);min-height:2.8em}.test-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}.test-links a{color:var(--accent);font-size:12px;padding:4px 0;text-underline-offset:3px}.test-case details{padding:8px 0 0;border:0}.test-case summary{font-size:12px}.test-case .case-instruction{font-size:12px;line-height:1.6}.test-case svg text{font-family:var(--font);font-size:11px;fill:var(--muted)}.test-case figure a:focus-visible{display:block;outline-offset:-3px}.test-note{max-width:78ch}.test-grid-empty{margin-top:20px}
+@media(max-width:1500px){.test-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1050px){.test-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:540px){.test-grid{grid-template-columns:1fr}.test-filters{gap:12px}.test-progress{gap:10px}.test-case figure img,.test-case figure svg{max-height:330px}.test-group-heading{align-items:flex-start}.test-counts{gap:8px 18px}}
+
+.analysis-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}.analysis-figure{margin:0;min-width:0}.analysis-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;min-height:82px}.analysis-heading h3{max-width:29ch}.analysis-heading .control{min-width:180px}.analysis-plot{overflow-x:auto}.analysis-plot svg{display:block;width:100%;min-width:440px;height:auto}.analysis-plot text{font:14px var(--font);fill:var(--muted)}.analysis-plot .grid{stroke:var(--rule);stroke-dasharray:3 5}.analysis-plot .concept-minimum{fill:var(--good)}.analysis-figure .legend{font-size:12px;gap:8px 16px;min-height:22px}.analysis-copy{max-width:none;word-break:keep-all;overflow-wrap:anywhere}.analysis-copy h3{margin-top:28px;margin-bottom:10px}.analysis-copy p{max-width:none}.analysis-copy code{overflow-wrap:anywhere;font-size:11px}.analysis-copy details{margin-top:18px}.analysis-copy .hint{line-height:1.8}
+@media(max-width:1150px){.analysis-grid{grid-template-columns:1fr}.analysis-heading{min-height:76px}}
+@media(max-width:500px){.analysis-heading{flex-wrap:wrap;min-height:0;margin-bottom:16px}.analysis-heading .control{width:100%}.analysis-figure{padding:16px}.analysis-heading h3{font-size:14px}}
+.analysis-media .analysis-heading{min-height:46px;align-items:baseline;margin-bottom:12px}.analysis-media .analysis-heading button{font-size:12px;flex-shrink:0}.analysis-media img{display:block;width:100%;height:clamp(260px,28vw,440px);object-fit:contain;background:var(--sidebar)}.analysis-media figcaption p{max-width:none;margin:12px 0 0;word-break:keep-all}.analysis-media figcaption .hint{margin-top:8px}.analysis-media-error{color:var(--warning);font-size:12px}
+.analysis-copy .report-rows{margin-top:20px}.analysis-copy .report-row{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--rule)}.analysis-copy .report-row h3{font-size:16px;margin:0}.analysis-copy .report-row p{font-size:15px;line-height:1.8;margin:0;max-width:none}.analysis-copy .report-row p+p{margin-top:8px}.analysis-copy .result-emphasis{color:var(--accent)}
+@media(max-width:800px){.analysis-copy .report-row{grid-template-columns:1fr;gap:8px;padding:18px 0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">학습 내용으로 이동</a>
+<div class="shell">
+<aside class="sidebar" aria-label="실험 정보">
+  <div class="brand"><strong>PiPER</strong><span>OpenVLA 학습 기록</span></div>
+  <nav class="run-list" id="run-choices" aria-label="학습 실험 선택"><a class="run-choice" href="?run=default"><strong>초기 데이터 · 5e-4</strong><span>기존 학습률</span></a><a class="run-choice" href="?run=5e-5"><strong>초기 데이터 · 5e-5</strong><span>낮춘 학습률</span></a></nav>
+  <section class="side-detail"><h2>데이터 구성</h2><dl><dt>학습 시연</dt><dd id="train-demos">확인 중</dd><dt>검증 시연</dt><dd id="validation-demos">확인 중</dd><dt>최종 테스트</dt><dd id="test-demos">확인 중</dd><dt>프레임 / epoch</dt><dd id="frames">확인 중</dd></dl></section>
+  <section class="side-detail"><h2>종료 조건</h2><dl><dt>최대 epoch</dt><dd id="target">확인 중</dd></dl><p class="side-note" id="stop-rule">실험 설정을 읽고 있습니다.</p></section>
+  <div class="side-footer">공개 실험 기록 · 읽기 전용</div>
+</aside>
+<main id="main" class="workspace">
+  <header class="page-header"><div><h1>PiPER 학습 현황</h1><p>OpenVLA-7B · QLoRA · Isaac Sim 큐브 옮기기</p></div><div class="header-controls"><div class="refresh-controls" hidden><label class="auto-control"><input id="auto-refresh" type="checkbox">30초 자동 갱신</label><button id="refresh" type="button">지금 새로고침</button></div><div class="updated" id="updated" aria-live="polite">데이터 연결 중</div></div></header>
+  <nav class="tabs" role="tablist" aria-label="실험 보기"><button id="tab-epochs" type="button" role="tab" aria-selected="true" aria-controls="view-epochs" data-view="epochs">Epoch 비교</button><button id="tab-final" type="button" role="tab" aria-selected="false" aria-controls="view-final" tabindex="-1" data-view="final">최종 테스트</button><button id="tab-generalization" type="button" role="tab" aria-selected="false" aria-controls="view-generalization" tabindex="-1" data-view="generalization">35개 상황 평가</button><button id="tab-analysis" type="button" role="tab" aria-selected="false" aria-controls="view-analysis" tabindex="-1" data-view="analysis" hidden>실험 결과 분석</button></nav>
+  <div class="notice error" id="connection-error" role="alert" hidden></div>
+  <section class="view" id="view-epochs" role="tabpanel" aria-labelledby="tab-epochs">
+    <div class="section-head"><div><h2>Epoch별 성능 변화</h2><p>검증 20개 장면의 평가를 마친 epoch를 비교합니다.</p></div><label class="control" for="chart-metric">그래프 지표<select id="chart-metric"><option value="success">검증 성공 수 ↑ (20개)</option><option value="loss">학습 loss ↓</option></select></label></div>
+    <div id="chart-content"></div>
+    <div class="section-head subsection"><div><h2>확정 평가 기록</h2><p id="epoch-count">완료된 기록을 기다리고 있습니다.</p></div><div class="table-tools"><button id="download-csv" type="button" disabled>CSV 저장</button><button id="download-json" type="button" disabled>JSON 저장</button></div></div>
+    <div id="epoch-content"></div><p class="hint">학습 loss는 해당 epoch의 평균입니다.</p>
+    <details><summary>평가 기준과 데이터 범위</summary><p class="hint" id="data-scope">학습 100개와 검증 20개 시연을 분리합니다.</p><p class="hint">정책만으로 100개 행동을 실행한 뒤 5 ticks 정착을 검사합니다. 성공 조건: 최고 큐브 중심 높이 &gt;80mm, 마지막 5 ticks 모두 목표 XY 오차 &lt;25mm, 중심 높이 20mm ±10mm, 속도 &lt;30mm/s, TCP–큐브 거리 &gt;60mm, 그리퍼 관절[6] &gt;40mm. 실행 오류가 없어야 합니다.</p></details>
+  </section>
+  <section class="view" id="view-analysis" role="tabpanel" aria-labelledby="tab-analysis" hidden>
+    <div class="section-head"><div><h2>실험 결과 분석</h2><p>초기 데이터 · 5e-4 · 첫 epoch 안에서 나타난 학습 불안정</p></div></div>
+    <div class="analysis-grid">
+      <figure class="chart-panel analysis-figure">
+        <div class="analysis-heading"><h3>Epoch 1 · 실제 loss 기록</h3><label class="control" for="loss-range">표시 구간<select id="loss-range"><option value="transition">급등 전후 · 2,001–3,200</option><option value="full">첫 epoch 전체 · 1–8,740</option></select></label></div>
+        <div class="analysis-plot"><svg id="loss-analysis-chart" viewBox="0 0 560 320" role="img" aria-labelledby="loss-plot-title loss-plot-desc"></svg></div>
+        <div class="legend"><span><i style="color:var(--accent)"></i>25 updates 평균</span><span><i style="color:var(--muted)"></i>음영: 구간 최솟값–최댓값</span></div>
+        <figcaption id="loss-analysis-caption" class="hint"></figcaption>
+      </figure>
+      <figure class="chart-panel analysis-figure" id="loss-concept-figure">
+        <div class="analysis-heading"><h3>큰 업데이트와 로컬 미니멈 이탈</h3></div>
+        <div class="analysis-plot"><svg id="loss-concept-chart" viewBox="0 0 560 320" role="img" aria-labelledby="concept-title concept-desc">
+          <title id="concept-title">로컬 미니멈 부근을 벗어나는 업데이트의 개념도</title>
+          <desc id="concept-desc">낮은 loss 부근으로 접근한 점이 큰 업데이트로 반대편을 지나치며 더 높은 loss로 이동합니다. 실제 모델 가중치나 최적화 경로를 측정한 그림이 아닙니다.</desc>
+          <defs><marker id="concept-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="var(--bad)"/></marker></defs>
+          <text x="52" y="22">loss · 개념 축</text>
+          <path d="M52 36 V278 H532" fill="none" stroke="var(--rule-strong)"/>
+          <path d="M65 39 Q280 501 495 39" fill="none" stroke="var(--muted)" stroke-width="2"/>
+          <path d="M280 270 V278" stroke="var(--good)" stroke-width="2"/>
+          <text x="280" y="303" text-anchor="middle">모델 가중치 · 개념 축</text>
+          <text x="280" y="232" text-anchor="middle" class="concept-minimum">로컬 미니멈</text>
+          <path d="M230 257.5 L350 245.5 L170 209.5 L460 108" fill="none" stroke="var(--bad)" stroke-width="1.5" stroke-dasharray="5 6" marker-mid="url(#concept-arrow)" marker-end="url(#concept-arrow)"/>
+          <g fill="var(--surface)" stroke="var(--bad)" stroke-width="1.5"><circle cx="230" cy="257.5" r="4"/><circle cx="350" cy="245.5" r="4"/><circle cx="170" cy="209.5" r="4"/><circle cx="460" cy="108" r="4"/></g>
+          <text x="470" y="90" text-anchor="end">큰 이동 → 오차 증가</text>
+          <g id="loss-concept-point" style="transform:translate(460px,108px)"><circle r="7" fill="var(--bad)" stroke="var(--paper)" stroke-width="2"/></g>
+        </svg></div>
+        <div class="legend"><span><i style="color:var(--bad)"></i>점: 가중치 상태 · 화살표: 업데이트</span></div>
+        <figcaption class="hint"><strong>설명을 위한 개념도입니다.</strong> 실제 손실 지형이나 모델 이동 경로가 아니며, 로컬 미니멈을 벗어났다는 사실을 측정한 것은 아닙니다.</figcaption>
+      </figure>
+    </div>
+    <div class="analysis-copy"><div class="report-rows">
+      <section class="report-row"><h3>관측된 변화</h3><div><p>첫 epoch의 <strong>2,578번째 업데이트 부근에서 loss가 급등</strong>했습니다. 급등 전후 구간 평균은 1.370에서 3.937로 높아졌습니다.</p><p>epoch 1은 <strong>검증 20개 모두 실패</strong>했고, 별도 진단에서는 서로 다른 이미지에도 같은 행동을 반복하는 붕괴가 확인됐습니다.</p></div></section>
+      <section class="report-row"><h3>추정 원인</h3><div><p>메모리에 맞춰 배치를 1로 줄였지만, 누적 없이 <strong>학습률 5e-4를 유지</strong>했습니다. 같은 데이터를 16개씩 모으면 약 547회 업데이트할 분량을, 이 실험에서는 8,740회 업데이트했습니다.</p><p><strong>작은 배치에서 큰 업데이트가 반복되며 학습이 불안정해진 것으로 봅니다.</strong> 개념도는 이 가설을 설명합니다.</p></div></section>
+      <section class="report-row"><h3 class="result-emphasis">이번 실험의 결론</h3><div><p><strong>학습량을 늘리기 전에 업데이트 크기와 빈도를 먼저 점검해야 했습니다.</strong></p><p>이 실패를 바탕으로 다음 실험에서는 학습률을 1/10로 낮춰 다시 학습했습니다. 배치·학습률이 붕괴의 단독 원인인지는 아직 확정하지 않았습니다.</p></div></section>
+    </div><details><summary>해석과 근거</summary><p class="hint">해석의 범위: 붕괴 현상은 저장 모델에서 확인했지만, 급등 시점의 가중치·기울기는 남아 있지 않습니다. 로컬 미니멈 이탈이나 배치·학습률만의 단독 원인은 미확정이며, 양자화와 학습 대상 모듈 등의 영향도 분리하지 못했습니다. 최소점 이탈 자체가 항상 붕괴를 뜻하지는 않습니다.</p><p class="hint">실제 그래프: <code>runs/2026-11-12/expanded-50ep/training/train-steps.jsonl</code>의 첫 8,740 updates. 25개씩 겹치지 않게 집계했으며, 마지막 구간은 15개입니다. 평균선과 최솟값–최댓값 음영을 함께 표시합니다. 최대 순간 loss는 7,536회에서 43.819입니다.</p><p class="hint">진단 근거: 실험 기록 007 「확대 QLoRA 실패 경로와 영상 표현 붕괴」, 008 「소규모 대조 학습」 §5. 원본 로그·가중치와 현재 학습은 변경하지 않았습니다.</p><p class="hint"><a href="https://github.com/openvla/openvla/blob/c8f03f48af692657d3060c19588038c7220e9af9/vla-scripts/finetune.py#L74-L90" target="_blank" rel="noopener noreferrer">당시 대조한 OpenVLA 공식 코드</a>의 기본값은 batch 16, 누적 1, 학습률 5e-4입니다. 이는 모든 환경에 대한 보장값이 아닙니다. 공식 기본 LoRA와 이 실험의 QLoRA는 양자화·rank 등도 달라, 배치 하나만 바꾼 통제 실험으로 볼 수 없습니다. 약 547회는 마지막 4프레임까지 반영하는 경우의 계산입니다.</p><p class="hint">급등 전 구간은 1,501–2,000회, 이후는 2,501–3,000회입니다. epoch 1의 검증·학습 진단 1,845장에서는 한 종류의 행동만 생성했습니다. loss가 끝없이 증가한 것은 아니지만, 저장 모델에서 영상 표현과 행동 구분의 붕괴를 확인했습니다.</p></details></div>
+  </section>
+
+  <section class="view" id="view-final" role="tabpanel" aria-labelledby="tab-final" hidden>
+    <div class="section-head"><div><h2>최종 테스트</h2><p>모델 선택에 사용하지 않은 20개 장면 · seed 2000–2019</p></div></div><label class="control" id="diverse-epoch-control" for="diverse-epoch" hidden>확인할 epoch<select id="diverse-epoch"></select></label><div id="final-content"></div>
+  </section>
+  <section class="view" id="view-generalization" role="tabpanel" aria-labelledby="tab-generalization" hidden>
+    <div class="section-head"><div><h2>35개 상황 평가</h2><p>기본 조건부터 색·배치·장애물·형태 변화까지, 7가지 유형 × 5개 장면</p></div></div>
+    <p class="hint test-note" id="test-model">검증 20/20 모델의 별도 평가 기록을 읽고 있습니다.</p>
+    <div class="test-progress"><strong id="test-progress-label" aria-live="polite">평가 현황 확인 중</strong><progress id="test-progress" max="35" value="0" aria-label="평가 완료 장면"></progress></div>
+    <div class="test-counts" id="test-counts"></div>
+    <div class="notice error" id="test-connection-error" role="alert" hidden></div>
+    <div class="test-filters"><label class="control" for="test-group-filter">상황 유형<select id="test-group-filter"><option value="all">전체 7개 유형</option></select></label><label class="control" for="test-state-filter">평가 상태<select id="test-state-filter"><option value="all">전체 상태</option><option value="running">평가 중</option><option value="success">성공</option><option value="failure">정책 실패</option><option value="pending">대기</option><option value="operational_error">운영 중단</option></select></label></div>
+    <div id="test-content"><div class="empty"><h3>장면 목록을 불러오는 중입니다</h3><p>진행 중이거나 아직 평가하지 않은 장면은 실패에 포함하지 않습니다.</p></div></div>
+    <p class="hint test-note">실제 초기 이미지가 저장되기 전에는 고정 장면의 평면 배치도식을 표시합니다. 완료된 장면에서 최종 이미지와 동작 GIF를 열 수 있습니다. GIF에는 마지막 정착 검사가 포함되지 않으며 결과 판정에는 해당 검사가 포함됩니다. 5개씩 짝지은 탐색 시험이며, 이 결과로 모델을 다시 선택하지 않습니다.</p>
+  </section>
+  <footer class="workspace-footer"><p>Epoch 비교는 학습과 평가를 모두 마친 지표만 표시합니다. 별도 35개 상황 평가는 확정된 장면별 결과를 보여줍니다.</p></footer>
+<template id="low-lr-analysis-template">
+  <div class="section-head"><div><h2>실험 결과 분석</h2><p>초기 데이터 · 5e-5 · PiPER 조작에는 성공했지만, 배치 변화에 취약했던 모델</p></div></div>
+  <div class="analysis-grid low-lr-comparison">
+    <figure class="chart-panel analysis-figure analysis-media">
+      <div class="analysis-heading"><h3>성공 · 장면 03</h3><button type="button" data-gif-toggle aria-label="성공 장면 03 GIF를 정지 이미지로 보기">정지 이미지</button></div>
+      <img src="media/5cc2a427709b52c409a70939.png" data-gif="media/0372dfbaedaa43689aa42063.gif" data-still="media/5cc2a427709b52c409a70939.png" alt="장면 03: 익숙한 범위의 배치에서 빨간 큐브를 집어 초록 목표에 옮기는 모델 실행" width="384" height="384">
+      <figcaption><p><strong>학습과 같은 좁은 배치 범위</strong><br>큐브를 들어 목표에 내려놓고 후퇴했습니다.</p><p class="hint">목표 XY 오차 5.0mm · 최고 중심 높이 168.7mm · 100회 행동</p></figcaption>
+    </figure>
+    <figure class="chart-panel analysis-figure analysis-media">
+      <div class="analysis-heading"><h3>실패 · 장면 08</h3><button type="button" data-gif-toggle aria-label="실패 장면 08 GIF를 정지 이미지로 보기">정지 이미지</button></div>
+      <img src="media/b74000a1786f226afe6292e6.png" data-gif="media/6232cfb206a33e70af35d089.gif" data-still="media/b74000a1786f226afe6292e6.png" alt="장면 08: 위치를 바꾼 큐브를 제대로 집지 못하고 접근과 파지 시도를 반복하는 모델 실행" width="384" height="384">
+      <figcaption><p><strong>03번에서 큐브·목표 위치를 옮긴 배치</strong><br>큐브를 들어 올리지 못하고 행동 예산을 소진했습니다.</p><p class="hint">목표 XY 오차 84.8mm · 최고 중심 높이 20.0mm · 100회 행동</p></figcaption>
+    </figure>
+  </div>
+  <div class="analysis-copy"><div class="report-rows"><section class="report-row"><h3>학습 조정</h3><div><p>학습률을 <strong>5e-4에서 5e-5로 낮췄습니다.</strong> 이전 실패를 반영해 업데이트 크기를 줄인 것입니다.</p><p>첫 epoch부터 6개 장면에 성공했고, 성능은 전반적으로 우상향해 <strong>epoch 7에서 20/20</strong>에 도달했습니다.</p></div></section><section class="report-row"><h3>확인한 한계</h3><div><p>학습 배치는 거의 일정했고, 큐브와 목표 위치의 변화는 각각 ±1cm에 그쳤습니다.</p><p>08번에서는 큐브를 5cm 옮기자 제대로 집지 못했습니다. <strong>익숙한 위치와 동작에 지나치게 의존한 것으로 보입니다.</strong></p></div></section><section class="report-row"><h3 class="result-emphasis">이번 실험의 결론</h3><div><p><strong>PiPER 조작에는 성공했지만, 배치 변화에 대응하는 능력은 부족했습니다.</strong></p><p>다음 실험에서는 위치와 시작 자세, 접근 경로가 다양한 시연으로 학습 범위를 넓혀야 합니다.</p></div></section></div><details><summary>해석과 근거</summary><p class="hint">해석의 범위: GIF와 실행 기록은 배치 변화에 대한 취약성을 보여줍니다. 모델이 특정 좌표를 직접 암기했는지, 과적합이 실패의 유일한 원인인지는 입증하지 못했습니다. 또한 20/20은 매 epoch 반복 사용한 검증 장면의 결과이며, 독립적인 최종 테스트 성적은 아닙니다.</p><p class="hint">학습: <code>runs/2026-11-17/lr5e-5-one-epoch</code>의 epoch 1–7 확정 결과. 영상: <code>runs/generalization-35-v1/baseline-03</code>와 <code>wider_layout-03</code>의 policy/attempt-01. 두 장면 모두 같은 epoch 7 모델과 100회 행동 예산으로 실행했습니다.</p><p class="hint">08번은 03번 대비 큐브 XY를 −30mm·+40mm, 목표 XY를 −40mm·+20mm 옮겼습니다. 첫 닫기 명령 직전 TCP는 실제 큐브에서 약 54.5mm, 기존 03번의 큐브 자리에서 약 15.5mm 떨어져 있었습니다. 기존 배치 쪽으로 접근했다는 해석을 지지하지만, 내부 전략을 직접 측정한 것은 아닙니다.</p></details></div>
+</template>
+
+</main></div>
+<noscript><p>이 화면은 로컬 실험 기록을 읽기 위해 JavaScript가 필요합니다.</p></noscript>
+<script type="application/json" id="loss-analysis-data">{"epoch":1,"frames":8740,"bins":[[1,25,5.006893920898437,1.8102552890777588,14.40567398071289],[26,50,2.8148788094520567,0.8904642462730408,4.068039894104004],[51,75,2.9205335903167726,2.121671199798584,4.417588233947754],[76,100,2.537594749927521,0.6466947197914124,4.923656940460205],[101,125,2.6585670709609985,1.5682775974273682,4.081387996673584],[126,150,2.3545445680618284,1.3357235193252563,4.155011177062988],[151,175,2.424915523529053,0.9717944860458374,3.8567514419555664],[176,200,2.1081432950496675,0.46296074986457825,3.9317643642425537],[201,225,2.295543851852417,1.1373642683029175,4.258149147033691],[226,250,2.275763278007507,1.206723690032959,3.822260618209839],[251,275,2.199183611869812,1.2437931299209595,3.2147586345672607],[276,300,2.1817060327529907,1.1851863861083984,3.7121458053588867],[301,325,2.3513881540298462,1.0244845151901245,3.3871216773986816],[326,350,2.0364445495605468,0.9167905449867249,4.025901794433594],[351,375,2.1118772196769715,0.909379780292511,3.694298505783081],[376,400,1.8943835759162904,0.40492215752601624,3.134477138519287],[401,425,1.896670606136322,0.8961678743362427,3.5699713230133057],[426,450,2.0136569023132322,1.3206682205200195,3.4887123107910156],[451,475,2.7579716515541075,0.6675325036048889,5.271186828613281],[476,500,3.0188093328475953,0.21681702136993408,4.916262626647949],[501,525,2.041826629638672,0.9489525556564331,3.849543809890747],[526,550,2.254556360244751,1.126104712486267,3.3635218143463135],[551,575,1.9997044324874877,0.8239727020263672,3.057708263397217],[576,600,2.2027291440963745,0.7679461240768433,3.108534336090088],[601,625,1.884828519821167,0.6598677039146423,4.025723457336426],[626,650,1.6943311309814453,0.6804450154304504,2.5608513355255127],[651,675,1.8641763830184936,0.5973867177963257,4.125455379486084],[676,700,1.8398371267318725,0.8016229867935181,2.9828531742095947],[701,725,1.7498261904716492,0.4842873811721802,2.710078239440918],[726,750,1.747699978351593,0.8924497961997986,3.6408090591430664],[751,775,1.5145305848121644,0.26049041748046875,2.8427798748016357],[776,800,1.768510227203369,0.36326754093170166,3.530629873275757],[801,825,1.7445888710021973,0.49124300479888916,2.8467936515808105],[826,850,1.6676296377182007,0.7252035737037659,3.5576467514038086],[851,875,1.5192242813110353,0.38735848665237427,2.8868396282196045],[876,900,1.7149314284324646,0.5587781071662903,3.2774641513824463],[901,925,1.6713622760772706,0.5139584541320801,3.1901919841766357],[926,950,1.496019687652588,0.5560817122459412,2.6151561737060547],[951,975,1.5875600266456604,0.5275899171829224,3.0959575176239014],[976,1000,1.5412857562303544,0.15454716980457306,3.1616406440734863],[1001,1025,1.5583622562885284,0.30394527316093445,3.3008053302764893],[1026,1050,1.7868427383899688,0.42429330945014954,3.3242664337158203],[1051,1075,1.7929265439510345,0.3779847323894501,3.0739994049072266],[1076,1100,1.5933826994895934,0.7905639410018921,2.588862180709839],[1101,1125,1.4851839023828506,0.21792645752429962,2.3429737091064453],[1126,1150,1.8690105330944062,0.41522082686424255,3.283299207687378],[1151,1175,1.3671934032440185,0.610537052154541,2.150376796722412],[1176,1200,1.6005082941055297,0.40155303478240967,3.901423692703247],[1201,1225,1.5820503175258636,0.4487743675708771,3.052516222000122],[1226,1250,1.6689531707763672,0.6839507222175598,2.5833921432495117],[1251,1275,1.4173499298095704,0.5601379871368408,2.755910634994507],[1276,1300,1.4843174141645432,0.15554805099964142,3.158297300338745],[1301,1325,1.518502221107483,0.15827423334121704,2.809736728668213],[1326,1350,1.554877645969391,0.6354836821556091,2.545027256011963],[1351,1375,1.371707557439804,0.4422401487827301,3.2179930210113525],[1376,1400,1.4652261137962341,0.5611801743507385,2.6402556896209717],[1401,1425,1.5547755146026612,0.1445324420928955,2.889388084411621],[1426,1450,1.4567060792446136,0.20942670106887817,3.923649549484253],[1451,1475,1.395317787528038,0.16130848228931427,2.6306886672973633],[1476,1500,1.442671891450882,0.2721913158893585,2.621558904647827],[1501,1525,1.4757766819000244,0.6022486090660095,2.412219285964966],[1526,1550,1.363310992717743,0.14293348789215088,2.7771944999694824],[1551,1575,1.4683171153068542,0.43673691153526306,4.520510196685791],[1576,1600,1.1949813669919969,0.1994103044271469,2.2955195903778076],[1601,1625,1.4206374990940094,0.30928412079811096,3.4978058338165283],[1626,1650,1.4640236514806748,0.16683648526668549,2.6874728202819824],[1651,1675,1.2828299975395203,0.6220762133598328,2.5114731788635254],[1676,1700,1.3271025705337525,0.44499891996383667,2.886528730392456],[1701,1725,1.3329910051822662,0.4761389195919037,2.3634188175201416],[1726,1750,1.30405044734478,0.1635967493057251,2.7511048316955566],[1751,1775,1.478184084892273,0.5994734168052673,2.4400951862335205],[1776,1800,1.3310323143005371,0.27657243609428406,2.542407512664795],[1801,1825,1.4785882198810578,0.4598202407360077,2.8521463871002197],[1826,1850,1.2857372277975083,0.20896895229816437,2.233201742172241],[1851,1875,1.4262741327285766,0.12597839534282684,3.1414968967437744],[1876,1900,1.455632333755493,0.5593615174293518,2.733081579208374],[1901,1925,1.4564232528209686,0.3245619833469391,2.838421583175659],[1926,1950,1.3080692923069,0.38985347747802734,2.727318525314331],[1951,1975,1.2282200753688812,0.26628217101097107,2.4980058670043945],[1976,2000,1.3111370503902435,0.4592837393283844,2.507493734359741],[2001,2025,1.5610206377506257,0.2489093840122223,3.5512471199035645],[2026,2050,1.1615399473905563,0.1633528172969818,2.601691246032715],[2051,2075,1.3441047152876855,0.12351410835981369,2.5498201847076416],[2076,2100,1.319463913887739,0.015589248389005661,2.3682610988616943],[2101,2125,1.6617208433151245,0.5952458381652832,3.6366965770721436],[2126,2150,1.7310127758979796,0.6338980793952942,4.2881760597229],[2151,2175,1.249395456314087,0.13005557656288147,2.71423077583313],[2176,2200,1.5744945311546326,0.41497427225112915,2.748457670211792],[2201,2225,1.590685207247734,0.13901500403881073,3.094825267791748],[2226,2250,1.6287603974342346,0.7515494227409363,2.9348652362823486],[2251,2275,1.3609682190418244,0.421257346868515,2.2079575061798096],[2276,2300,1.4183280229568482,0.596245288848877,2.681027412414551],[2301,2325,1.629306960105896,0.6347604990005493,3.488074779510498],[2326,2350,1.4378854084014892,0.5449981093406677,2.6262989044189453],[2351,2375,1.4851480519771576,0.4649159610271454,2.697603225708008],[2376,2400,1.4502138489484786,0.22700320184230804,3.299376964569092],[2401,2425,1.3832625436782837,0.63463294506073,3.1402223110198975],[2426,2450,1.695141508579254,0.785974383354187,2.8191609382629395],[2451,2475,1.3529508161544799,0.553173840045929,2.3857150077819824],[2476,2500,1.5578045105934144,0.7309499979019165,2.795912504196167],[2501,2525,1.542204487323761,0.6061491370201111,2.4080822467803955],[2526,2550,1.6645360422134399,1.002218246459961,2.955866813659668],[2551,2575,1.793902931213379,0.6423205733299255,4.613074779510498],[2576,2600,5.323154983520507,1.1070609092712402,10.835982322692871],[2601,2625,4.840257301330566,4.263260841369629,5.711117267608643],[2626,2650,4.69143780708313,3.601614236831665,5.378953456878662],[2651,2675,4.534969053268433,3.814134359359741,5.449424743652344],[2676,2700,4.541195058822632,3.664870023727417,5.137276649475098],[2701,2725,4.228562126159668,3.227505922317505,5.054563522338867],[2726,2750,4.5861219215393065,3.3590734004974365,5.247962474822998],[2751,2775,4.192867918014526,3.310788869857788,5.3392229080200195],[2776,2800,3.849155960083008,2.98740553855896,4.676926136016846],[2801,2825,4.42872407913208,3.1181232929229736,5.916131019592285],[2826,2850,4.047538013458252,3.213381052017212,4.704607009887695],[2851,2875,4.12130841255188,3.095184087753296,5.137629508972168],[2876,2900,4.396565074920654,3.375389337539673,5.3945183753967285],[2901,2925,4.299653406143189,3.652038335800171,4.910602569580078],[2926,2950,3.979095859527588,3.071479558944702,4.978094577789307],[2951,2975,3.823500747680664,2.88946533203125,4.731844425201416],[2976,3000,3.8471680450439454,2.966646432876587,4.836488246917725],[3001,3025,3.993492031097412,2.997936964035034,5.3639702796936035],[3026,3050,3.8273660469055177,2.2887256145477295,4.826636791229248],[3051,3075,3.761994094848633,3.075153112411499,4.6317572593688965],[3076,3100,3.411164197921753,2.3143770694732666,5.332496643066406],[3101,3125,3.7341585254669187,2.9864180088043213,4.626237392425537],[3126,3150,3.328040714263916,2.2273876667022705,4.2665791511535645],[3151,3175,3.545531997680664,2.2699666023254395,5.033148288726807],[3176,3200,3.4272950649261475,2.4743311405181885,4.718578338623047],[3201,3225,3.2548137283325196,2.288964033126831,4.338353633880615],[3226,3250,3.5626386642456054,1.728762149810791,5.680781364440918],[3251,3275,3.4865924072265626,2.640885829925537,4.2712016105651855],[3276,3300,3.6277185821533204,2.54534912109375,4.700645923614502],[3301,3325,3.2712924671173096,2.328948736190796,4.52000093460083],[3326,3350,3.811798667907715,2.9707751274108887,5.15740442276001],[3351,3375,3.4531068801879883,2.0311319828033447,4.789734363555908],[3376,3400,3.4760076236724853,2.5671749114990234,5.058311462402344],[3401,3425,3.4019604206085203,2.6763081550598145,4.869268417358398],[3426,3450,3.4038858222961426,2.6611745357513428,5.195805549621582],[3451,3475,3.238797216415405,2.4633212089538574,4.6707587242126465],[3476,3500,3.2930928325653075,2.154529333114624,4.346412658691406],[3501,3525,3.324885702133179,2.368818521499634,4.869478225708008],[3526,3550,3.285460319519043,2.387549877166748,4.831203937530518],[3551,3575,3.164398889541626,1.9543731212615967,4.6536054611206055],[3576,3600,3.3155885314941407,2.676809549331665,4.205081462860107],[3601,3625,3.1564667510986326,2.1436660289764404,4.813243389129639],[3626,3650,3.214227418899536,2.045804738998413,4.589789390563965],[3651,3675,3.3081186771392823,2.264430046081543,4.414572715759277],[3676,3700,3.380097484588623,2.5920352935791016,4.346593856811523],[3701,3725,3.208261613845825,2.3641295433044434,4.648111343383789],[3726,3750,3.3047524452209474,2.183317184448242,4.5702900886535645],[3751,3775,3.1204052352905274,2.235060453414917,4.860130310058594],[3776,3800,3.3160959911346435,2.4818835258483887,4.407303333282471],[3801,3825,2.984230623245239,2.1566600799560547,4.575694561004639],[3826,3850,3.367441244125366,2.20363187789917,4.306746482849121],[3851,3875,3.3040164852142335,2.523530960083008,4.319550514221191],[3876,3900,3.2244382524490356,1.8963596820831299,4.947416305541992],[3901,3925,3.3418168020248413,1.9849261045455933,4.412622928619385],[3926,3950,3.2780729961395263,2.474929094314575,4.00408935546875],[3951,3975,3.131499967575073,2.166372537612915,4.207927227020264],[3976,4000,3.3903142738342287,1.870762825012207,5.42689847946167],[4001,4025,3.353037338256836,2.371845245361328,4.385213851928711],[4026,4050,3.3472698307037354,2.1763229370117188,4.230881690979004],[4051,4075,3.306577033996582,2.543121099472046,4.443628311157227],[4076,4100,3.3606110286712645,2.2298033237457275,4.369254112243652],[4101,4125,3.1340342712402345,2.274202585220337,4.361894130706787],[4126,4150,3.267312707901001,2.1957004070281982,3.9896633625030518],[4151,4175,2.9448073577880858,1.544292688369751,4.7340545654296875],[4176,4200,3.073305401802063,1.963776707649231,5.637228488922119],[4201,4225,2.9520514106750486,2.0594232082366943,4.9881768226623535],[4226,4250,3.212713804244995,2.027820587158203,4.3165364265441895],[4251,4275,3.15696044921875,2.172084331512451,4.767950057983398],[4276,4300,3.068489351272583,1.8708577156066895,4.319180488586426],[4301,4325,3.099063296318054,1.968159556388855,4.759879112243652],[4326,4350,3.2483412837982177,1.8818423748016357,5.149505615234375],[4351,4375,3.086731610298157,1.781812071800232,4.8227763175964355],[4376,4400,3.2596474170684813,2.4634108543395996,4.766400337219238],[4401,4425,3.110456008911133,2.1132378578186035,4.031489849090576],[4426,4450,3.1207175636291504,2.53039813041687,4.140953063964844],[4451,4475,3.1145654773712157,1.9698121547698975,4.218897819519043],[4476,4500,2.9203827381134033,1.83696448802948,4.665070056915283],[4501,4525,3.3547296810150145,2.366554021835327,4.880608081817627],[4526,4550,3.2376023006439207,2.138827323913574,4.838900089263916],[4551,4575,3.1429732036590576,2.1740834712982178,3.946815013885498],[4576,4600,3.0982859325408936,2.2641899585723877,4.53476095199585],[4601,4625,2.9899202156066895,2.306631088256836,3.9894540309906006],[4626,4650,3.081952395439148,1.9088984727859497,4.76864767074585],[4651,4675,3.2149594020843506,2.228590250015259,4.381887435913086],[4676,4700,3.1402646827697756,2.584839344024658,4.405029296875],[4701,4725,3.044983787536621,2.2768361568450928,5.1840434074401855],[4726,4750,3.065478105545044,2.1974692344665527,4.730399131774902],[4751,4775,3.26089937210083,2.451639413833618,5.08090877532959],[4776,4800,3.03056969165802,1.9750300645828247,4.308689594268799],[4801,4825,3.1173571395874022,1.955141305923462,4.223320007324219],[4826,4850,3.1637603187561036,1.8515989780426025,4.5829315185546875],[4851,4875,3.053675527572632,2.46008038520813,4.170196533203125],[4876,4900,3.196812229156494,2.3782639503479004,4.7134175300598145],[4901,4925,3.0799359893798828,1.8801755905151367,4.447521209716797],[4926,4950,2.9612823629379275,1.3877924680709839,4.605254173278809],[4951,4975,3.1127003049850464,1.8733657598495483,3.8969733715057373],[4976,5000,3.2452998304367067,1.7626453638076782,4.095408916473389],[5001,5025,3.2465358638763426,2.2090227603912354,4.20307731628418],[5026,5050,3.200119481086731,1.940408706665039,4.587108612060547],[5051,5075,3.261753463745117,1.951805591583252,4.479076385498047],[5076,5100,2.762858581542969,1.6284319162368774,4.59080696105957],[5101,5125,3.1323574686050417,1.9663864374160767,4.5196428298950195],[5126,5150,3.1689669370651243,1.6335546970367432,4.760484218597412],[5151,5175,3.3397326183319094,2.616098403930664,4.161747932434082],[5176,5200,3.223730278015137,2.2619881629943848,4.029186248779297],[5201,5225,3.1289673614501954,2.3734753131866455,4.160292625427246],[5226,5250,2.838221559524536,1.973876953125,4.436300754547119],[5251,5275,3.000960931777954,1.8286380767822266,4.002120494842529],[5276,5300,3.103661994934082,2.282106399536133,3.9572925567626953],[5301,5325,3.0088906288146973,2.082792043685913,4.197385311126709],[5326,5350,2.9327704381942747,1.748617172241211,4.176994323730469],[5351,5375,3.000180568695068,1.8271942138671875,4.147305011749268],[5376,5400,2.9442621421813966,1.7587049007415771,4.59242582321167],[5401,5425,3.0031631660461424,2.109476327896118,4.1473236083984375],[5426,5450,3.2016440868377685,2.2187860012054443,4.242447853088379],[5451,5475,3.1362153911590576,2.1434006690979004,4.0224809646606445],[5476,5500,2.970524764060974,1.9042365550994873,4.533381938934326],[5501,5525,3.088686237335205,2.056692361831665,5.290596961975098],[5526,5550,3.16211088180542,1.8552979230880737,4.449837684631348],[5551,5575,3.185120210647583,2.217818021774292,4.691870212554932],[5576,5600,3.0073424863815306,1.9165740013122559,4.520402908325195],[5601,5625,3.3409206581115725,2.4121458530426025,4.372045993804932],[5626,5650,3.148453321456909,2.4787847995758057,4.144924163818359],[5651,5675,3.0798475837707517,1.935120940208435,4.595942974090576],[5676,5700,3.1929628086090087,2.249561071395874,4.203786373138428],[5701,5725,3.278226585388184,2.4713966846466064,4.511147975921631],[5726,5750,3.0719688320159912,2.2402713298797607,4.106225490570068],[5751,5775,2.9991391372680662,2.1279406547546387,4.11460018157959],[5776,5800,3.0414735889434814,1.9588918685913086,4.096829891204834],[5801,5825,3.3827773761749267,2.2221388816833496,4.774982929229736],[5826,5850,3.191851406097412,2.100931167602539,4.34135627746582],[5851,5875,3.144966344833374,2.158520221710205,4.926607608795166],[5876,5900,4.201246013641358,3.1273436546325684,5.129495620727539],[5901,5925,3.4156453132629396,2.3257904052734375,5.264708518981934],[5926,5950,3.288764867782593,2.3634605407714844,4.059163570404053],[5951,5975,3.2755291652679444,2.092953681945801,4.48339319229126],[5976,6000,3.537659320831299,2.6348514556884766,4.415621757507324],[6001,6025,3.4782538509368894,2.3995916843414307,4.497501850128174],[6026,6050,3.453716449737549,2.0410048961639404,5.211974620819092],[6051,6075,3.5403376483917235,1.7460696697235107,4.925032138824463],[6076,6100,3.5194938373565674,2.7362375259399414,4.481117248535156],[6101,6125,3.2585043716430664,2.2459871768951416,4.545145034790039],[6126,6150,3.160590715408325,2.006901741027832,4.327372074127197],[6151,6175,3.347102403640747,2.1034953594207764,4.51796293258667],[6176,6200,3.0621893310546877,2.103408098220825,4.2735209465026855],[6201,6225,2.8672953128814695,1.6613776683807373,4.405919551849365],[6226,6250,3.2299438762664794,2.246356725692749,5.10064172744751],[6251,6275,3.207776222229004,2.138962745666504,4.197200775146484],[6276,6300,3.1638354873657226,2.302076578140259,4.470048904418945],[6301,6325,3.0013843059539793,2.245485305786133,4.051138401031494],[6326,6350,3.017220458984375,1.8707406520843506,4.26054048538208],[6351,6375,3.282091875076294,2.156094551086426,4.621912002563477],[6376,6400,3.0846324157714844,2.1186468601226807,5.511019229888916],[6401,6425,3.2082533073425292,2.0504770278930664,4.464561939239502],[6426,6450,3.334430913925171,2.2040865421295166,4.642378807067871],[6451,6475,3.0794496440887453,1.9517300128936768,4.068726062774658],[6476,6500,3.1618642902374265,2.6128077507019043,4.487245559692383],[6501,6525,3.091504144668579,2.2314453125,4.234029293060303],[6526,6550,2.836527943611145,1.8803426027297974,4.433008193969727],[6551,6575,3.2604187965393066,2.021387815475464,4.693443298339844],[6576,6600,3.1340218210220336,1.652876377105713,3.9879255294799805],[6601,6625,3.0365599012374878,1.9616159200668335,4.296262264251709],[6626,6650,2.9302847719192506,1.7905296087265015,4.951264381408691],[6651,6675,3.13903715133667,2.25760817527771,4.3100738525390625],[6676,6700,3.1209755325317383,2.026700735092163,3.994673728942871],[6701,6725,3.084303216934204,2.1185851097106934,4.704404354095459],[6726,6750,3.2641431713104248,2.3373169898986816,4.796036243438721],[6751,6775,3.0792196464538573,2.134023904800415,4.1409687995910645],[6776,6800,3.0396526193618776,1.9505821466445923,4.304710388183594],[6801,6825,2.9127717638015747,1.6932263374328613,4.031487941741943],[6826,6850,3.124189600944519,1.9504324197769165,4.945289611816406],[6851,6875,2.87905348777771,1.8931193351745605,4.358893871307373],[6876,6900,2.989129467010498,1.7583502531051636,4.316377639770508],[6901,6925,3.1684131050109863,2.269659996032715,4.0481672286987305],[6926,6950,3.14528208732605,2.09663724899292,5.22491979598999],[6951,6975,3.0567901611328123,1.8569297790527344,3.9753804206848145],[6976,7000,3.0618734836578367,1.8978935480117798,4.351921558380127],[7001,7025,2.854024395942688,1.6605916023254395,3.4890990257263184],[7026,7050,3.013995118141174,1.893731713294983,4.300698757171631],[7051,7075,2.931380705833435,1.7614052295684814,4.0109333992004395],[7076,7100,3.185061454772949,2.451598882675171,4.672845840454102],[7101,7125,2.9600980567932127,2.2986981868743896,3.6931612491607666],[7126,7150,2.997722840309143,1.8455760478973389,4.2817182540893555],[7151,7175,3.1128641510009767,1.9294211864471436,4.749943733215332],[7176,7200,2.955944871902466,1.8562614917755127,4.478170394897461],[7201,7225,3.0295544910430907,2.239272356033325,4.241857528686523],[7226,7250,3.2866580295562744,1.8218519687652588,5.166456699371338],[7251,7275,2.903060111999512,2.107327699661255,3.741015911102295],[7276,7300,2.7857347965240478,2.0678985118865967,4.192129611968994],[7301,7325,3.3273141956329346,2.0210514068603516,5.96506404876709],[7326,7350,2.963077259063721,1.849716067314148,4.59159517288208],[7351,7375,3.0645136547088625,2.054577350616455,3.872878313064575],[7376,7400,3.0560777044296263,1.6834371089935303,5.198148727416992],[7401,7425,2.9212395429611204,1.6970099210739136,4.555795669555664],[7426,7450,3.0244891023635865,1.6004955768585205,4.130600452423096],[7451,7475,2.8884338426589964,1.4325263500213623,3.806072473526001],[7476,7500,2.970385103225708,1.7481552362442017,4.075864791870117],[7501,7525,3.103361210823059,1.9731193780899048,4.5148701667785645],[7526,7550,7.997130107879639,2.4749786853790283,43.81942367553711],[7551,7575,4.981141862869262,3.8877925872802734,6.122033596038818],[7576,7600,4.4236336517333985,3.2801876068115234,5.456124782562256],[7601,7625,4.00080397605896,3.127333164215088,5.589468479156494],[7626,7650,4.082452001571656,3.150162696838379,5.348081111907959],[7651,7675,3.6990202331542967,3.2409508228302,4.475462913513184],[7676,7700,3.7537218856811525,2.888516664505005,5.634672164916992],[7701,7725,3.875956735610962,3.058518409729004,4.8496928215026855],[7726,7750,3.7875469017028807,2.930016040802002,4.931978225708008],[7751,7775,3.5049882316589356,2.806065082550049,4.406017780303955],[7776,7800,3.4839578342437743,2.527513265609741,4.957304954528809],[7801,7825,3.759605464935303,2.9397566318511963,5.082635402679443],[7826,7850,3.400411443710327,2.4166908264160156,5.620288848876953],[7851,7875,3.551933698654175,2.5313658714294434,5.699417591094971],[7876,7900,3.2989025783538817,2.5210907459259033,4.437728404998779],[7901,7925,3.4425730228424074,2.231471300125122,4.8821702003479],[7926,7950,3.1576121711730956,2.0486600399017334,4.837471008300781],[7951,7975,3.3751266193389893,2.481520891189575,4.502558708190918],[7976,8000,3.3557125663757326,2.0417051315307617,4.938298225402832],[8001,8025,3.352793502807617,2.3336193561553955,4.784811019897461],[8026,8050,3.223863229751587,2.0801684856414795,4.987288951873779],[8051,8075,3.339599857330322,2.405630350112915,4.245901584625244],[8076,8100,3.285861015319824,2.5209572315216064,4.265268325805664],[8101,8125,3.103004937171936,1.9260549545288086,5.322074890136719],[8126,8150,3.3912978267669676,1.701850414276123,4.554243087768555],[8151,8175,3.298150062561035,2.184879779815674,4.260009288787842],[8176,8200,3.159909234046936,1.8904043436050415,4.071227073669434],[8201,8225,3.2062192726135255,2.170417308807373,4.190656661987305],[8226,8250,3.336165437698364,2.54563045501709,4.463290214538574],[8251,8275,3.2164626216888426,1.9726543426513672,5.123780727386475],[8276,8300,3.149523067474365,2.085219621658325,4.7799458503723145],[8301,8325,2.9817758798599243,1.7905076742172241,4.604059219360352],[8326,8350,3.1214517831802366,1.9194869995117188,4.571997165679932],[8351,8375,3.0361483764648436,1.8550281524658203,4.3943352699279785],[8376,8400,3.118245840072632,1.7400965690612793,5.363455295562744],[8401,8425,3.2298558235168455,2.076889991760254,4.239437103271484],[8426,8450,3.3029383754730226,1.7691800594329834,5.1003851890563965],[8451,8475,3.1185658740997315,2.1065514087677,4.893260478973389],[8476,8500,3.302626886367798,2.2304158210754395,4.205624580383301],[8501,8525,3.3344538974761964,2.4539954662323,4.768368721008301],[8526,8550,3.3479017162323,2.3210973739624023,4.594006061553955],[8551,8575,3.3804538154602053,2.353999137878418,4.351668357849121],[8576,8600,3.072733325958252,2.11234450340271,4.484119892120361],[8601,8625,3.356661739349365,2.6373159885406494,4.445427894592285],[8626,8650,3.2227950525283813,1.983775019645691,4.501883029937744],[8651,8675,3.1390359210968017,1.9904322624206543,4.597257137298584],[8676,8700,3.5250337314605713,2.878876209259033,4.246248245239258],[8701,8725,3.0781706619262694,2.2935996055603027,4.152654647827148],[8726,8740,3.5375656922658285,2.129265785217285,5.041740417480469]],"transition":[2579,10.835982322692871],"peak":[7536,43.81942367553711],"before_mean":1.369665965616703,"after_mean":3.9365959614515305,"last100_mean":3.2970386254787445,"source":"runs/2026-11-12/expanded-50ep/training/train-steps.jsonl","source_sha256":"9bb0651d76e2d9d9e60ecfb3a743a64c942ac0230cf5511e721b2f59df251364","bin_columns":["start","end","mean","min","max"],"aggregation":"Non-overlapping 25-update bins; final bin has 15 updates"}</script>
+<script>
+(() => {
+'use strict';
+const $ = id => document.getElementById(id), NS = 'http://www.w3.org/2000/svg';
+const selectedRun = new URLSearchParams(location.search).get('run') || 'default';
+let snapshot = null, loading = false, activeView = 'epochs';
+let testSnapshot = null, testLoading = false;
+const finite = value => typeof value === 'number' && Number.isFinite(value);
+const fmt = (value, digits = 0, missing = '대기') => finite(value) ? value.toLocaleString('ko-KR', {maximumFractionDigits: digits, minimumFractionDigits: digits}) : missing;
+const el = (tag, text, cls) => { const node = document.createElement(tag); if (text != null) node.textContent = text; if (cls) node.className = cls; return node; };
+const svg = (tag, attrs, text) => { const node = document.createElementNS(NS, tag); Object.entries(attrs || {}).forEach(([k,v]) => node.setAttribute(k,v)); if (text != null) node.textContent = text; return node; };
+const stamp = value => { const date = new Date(value); return Number.isNaN(date.getTime()) ? '시각 미기록' : date.toLocaleString('ko-KR', {month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}); };
+function empty(title, message) { const box = el('div', null, 'empty'); box.append(el('h3', title), el('p', message)); return box; }
+function table(headings, rows, className, label) {
+  const wrap = el('div', null, 'table-wrap'); wrap.tabIndex = 0; wrap.setAttribute('role','region'); wrap.setAttribute('aria-label',label);
+  const node = el('table', null, className), caption = el('caption',label,'sr-only'), head = el('thead'), tr = el('tr'), body = el('tbody');
+  headings.forEach(text => { const th = el('th',text); th.scope='col'; tr.append(th); }); head.append(tr);
+  rows.forEach(row => { const tr = el('tr'); row.forEach((value,index) => { const td = el(index ? 'td' : 'th'); if (!index) td.scope='row'; td.append(value instanceof Node ? value : document.createTextNode(value)); tr.append(td); }); body.append(tr); });
+  node.append(caption,head,body); wrap.append(node); return wrap;
+}
+const availableViews=selectedRun==='diverse200'?['epochs','final','generalization']:selectedRun==='5e-5'?['epochs','generalization','analysis']:['epochs','analysis'];
+for(const button of document.querySelectorAll('[data-view]'))button.hidden=!availableViews.includes(button.dataset.view);
+if(selectedRun==='diverse200'){
+  $('tab-generalization').textContent='상황 평가';
+  const section=$('view-generalization');
+  section.replaceChildren(el('h2','상황 평가'),empty('평가 데이터셋 준비 전','새 평가 데이터셋이 준비되면 이곳에 표시합니다.'));
+}
+function resultPopup(title, build) {
+  const width=Math.min(1800,screen.availWidth-48),height=Math.min(900,screen.availHeight-100);
+  const left=(screen.availLeft||0)+Math.round((screen.availWidth-width)/2),top=(screen.availTop||0)+24;
+  const popup=window.open('', 'piper-result', `popup=yes,width=${width},height=${height},left=${left},top=${top},resizable=yes,scrollbars=yes`);
+  if(!popup){alert('팝업이 차단되었습니다. 이 사이트의 팝업을 허용한 뒤 다시 눌러 주세요.');return;}
+  const doc=popup.document;doc.querySelectorAll("video").forEach(video=>video.pause());doc.head.replaceChildren();doc.body.replaceChildren();doc.documentElement.lang='ko';doc.title=title+' · PiPER';
+  const meta=doc.createElement('meta');meta.name='viewport';meta.content='width=device-width, initial-scale=1';
+  const style=doc.createElement('style');style.textContent=document.querySelector('style').textContent+'body{display:block;padding:20px;overflow-wrap:anywhere}main{display:flex;flex-direction:column;max-width:none;height:calc(100dvh - 40px);margin:0;padding:0;min-height:0}main>p{margin:4px 0;font-size:13px}.popup-head{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:12px;flex-shrink:0}.popup-head h1{font-size:22px;margin:0}.popup-media{display:grid;grid-template-columns:repeat(var(--media-count,3),minmax(0,1fr));gap:16px;flex:1;min-height:0;margin-top:12px}.popup-media figure{display:flex;flex-direction:column;margin:0;min-width:0;min-height:0}.popup-media img,.popup-media video{display:block;width:100%;height:0;flex:1;min-height:0;object-fit:contain;background:var(--sidebar)}.popup-media figcaption{margin:0 0 8px;color:var(--muted);font-size:13px;flex-shrink:0}@media(max-width:700px){main{height:auto}.popup-media{grid-template-columns:1fr;flex:none}.popup-media img,.popup-media video{height:auto;max-height:65vh;flex:none}}';
+  doc.head.append(meta,style);const main=el('main'),head=el('div',null,'popup-head'),close=el('button','닫기');close.type='button';close.addEventListener('click',()=>popup.close());head.append(el('h1',title),close);main.append(head);build(main);main.querySelectorAll('.popup-media').forEach(grid=>grid.style.setProperty('--media-count',grid.children.length));doc.body.append(main);popup.resizeTo(width,height);popup.moveTo(left,top);popup.scrollTo(0,0);popup.focus();close.focus();
+}
+function popupMedia(holder, url, label, video=false){
+  if(!url)return;const figure=el('figure'),media=el(video?'video':'img');media.src=new URL(url,location.href).href;
+  if(video){media.controls=true;media.preload='metadata';media.setAttribute('aria-label',label);}else media.alt=label;
+  figure.append(el('figcaption',label),media);holder.append(figure);
+}
+function useView(view, focus = false) {
+  if(!availableViews.includes(view))view='epochs';
+  activeView = view;
+  document.querySelectorAll('[data-view]').forEach(button => { const chosen = button.dataset.view === view; button.setAttribute('aria-selected',String(chosen)); button.tabIndex = chosen ? 0 : -1; if (chosen && focus) button.focus(); });
+  document.querySelectorAll('.view').forEach(panel => panel.hidden = panel.id !== `view-${view}`);
+  const url=new URL(location.href);url.searchParams.set('view',view);history.replaceState(null,'',url);
+  if(view==='generalization')refreshGeneralization();
+  syncAnalysisMedia();
+}
+document.querySelectorAll('[data-view]').forEach(button => {
+  button.addEventListener('click', () => useView(button.dataset.view));
+  button.addEventListener('keydown', event => { const views=availableViews; let index=views.indexOf(activeView); if(event.key==='ArrowRight') index=(index+1)%views.length; else if(event.key==='ArrowLeft') index=(index+views.length-1)%views.length; else if(event.key==='Home') index=0; else if(event.key==='End') index=views.length-1; else return; event.preventDefault(); useView(views[index],true); });
+});
+function renderLossAnalysis() {
+  if(selectedRun!=='default')return;
+  const data=JSON.parse($('loss-analysis-data').textContent),full=$('loss-range').value==='full';
+  const from=full?1:2001,to=full?8740:3200,bins=data.bins.filter(b=>b[0]>=from&&b[1]<=to);
+  const chart=$('loss-analysis-chart'),ymax=full?50:12;
+  const x=v=>52+(v-from)/(to-from)*480,y=v=>278-v/ymax*234;
+  chart.replaceChildren(svg('title',{id:'loss-plot-title'},'Epoch 1의 실제 학습 loss'),svg('desc',{id:'loss-plot-desc'},`${from}–${to} 업데이트. 2,578회 부근부터 loss가 급등했습니다. 파란 선은 25회 평균, 음영은 같은 구간의 최솟값과 최댓값입니다.`));
+  for(let i=0;i<=4;i++){const value=ymax*i/4;chart.append(svg('path',{d:`M52 ${y(value)} H532`,class:'grid'}),svg('text',{x:42,y:y(value)+4,'text-anchor':'end'},fmt(value,Number.isInteger(value)?0:1)));}
+  const ticks=full?[1,2000,4000,6000,8740]:[2001,2300,2600,2900,3200];
+  for(const value of ticks)chart.append(svg('text',{x:x(value),y:300,'text-anchor':value===from?'start':value===to?'end':'middle'},fmt(value)));
+  chart.append(svg('text',{x:52,y:22},'학습 loss'),svg('text',{x:532,y:22,'text-anchor':'end'},'가중치 업데이트 수'));
+  const path=(column,reverse=false)=>(reverse?[...bins].reverse():bins).map(b=>`${x((b[0]+b[1])/2).toFixed(2)},${y(b[column]).toFixed(2)}`).join(' L');
+  chart.append(svg('path',{d:`M${path(4)} L${path(3,true)} Z`,fill:'var(--muted)',opacity:'.18'}),svg('path',{d:`M${path(2)}`,fill:'none',stroke:'var(--accent)','stroke-width':2}));
+  chart.append(svg('path',{d:`M${x(2578)} 44 V278`,stroke:'var(--warning)','stroke-dasharray':'4 5'}));
+  const point=full?data.peak:data.transition;
+  const dot=svg('circle',{cx:x(point[0]),cy:y(point[1]),r:4,fill:'var(--warning)'});dot.append(svg('title',{},`${fmt(point[0])}회 · loss ${fmt(point[1],3)}`));chart.append(dot);
+  chart.append(svg('text',{x:x(point[0])-8,y:y(point[1])-10,'text-anchor':'end',fill:'var(--warning)'},`${fmt(point[0])}회 · ${fmt(point[1],2)}`));
+  $('loss-analysis-caption').textContent=full?'첫 epoch 전체 8,740회. 점선은 약 2,578회의 급등 구간, 표시된 점은 7,536회의 최대 순간 loss입니다.':'첫 epoch의 급등 전후를 확대했습니다. 점선은 약 2,578회, 표시된 점은 2,579회의 순간 loss 10.836입니다. 전체 구간도 선택해 볼 수 있습니다.';
+}
+function syncAnalysisMedia() {
+  if(selectedRun!=='5e-5')return;
+  for(const img of document.querySelectorAll('#view-analysis img[data-gif]')){
+    if(!img.hasAttribute('src')&&activeView!=='analysis')continue;
+    const playing=activeView==='analysis'&&!document.hidden&&img.dataset.visible==='true'&&img.dataset.play==='true';
+    const src=playing?img.dataset.gif:img.dataset.still;
+    if(img.getAttribute('src')!==src)img.src=src;
+  }
+}
+function initLowLrAnalysis() {
+  if(selectedRun!=='5e-5')return;
+  $('view-analysis').replaceChildren($('low-lr-analysis-template').content.cloneNode(true));
+  const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const observer=new IntersectionObserver(entries=>{for(const entry of entries)entry.target.dataset.visible=String(entry.isIntersecting);syncAnalysisMedia();});
+  for(const img of document.querySelectorAll('#view-analysis img[data-gif]')){
+    img.dataset.play=String(!reduce);
+    const figure=img.closest('figure'),button=figure.querySelector('[data-gif-toggle]'),error=el('p','영상을 불러오지 못했습니다. 페이지를 새로고침해 주세요.','analysis-media-error');error.hidden=true;error.setAttribute('role','alert');figure.append(error);
+    img.addEventListener('error',()=>{error.hidden=false;});img.addEventListener('load',()=>{error.hidden=true;});
+    const label=()=>{button.textContent=img.dataset.play==='true'?'정지 이미지':'GIF 재생';button.setAttribute('aria-label',figure.querySelector('h3').textContent+' · '+button.textContent);};
+    label();button.addEventListener('click',()=>{img.dataset.play=String(img.dataset.play!=='true');label();syncAnalysisMedia();});observer.observe(img);
+  }
+  document.addEventListener('visibilitychange',syncAnalysisMedia);
+}
+
+function initLossAnalysis() {
+  if(selectedRun!=='default')return;
+  renderLossAnalysis();$('loss-range').addEventListener('change',renderLossAnalysis);
+}
+function renderRunInfo(data) {
+  const plan=data.plan||{};
+  $('run-choices').replaceChildren(...data.runs.map(run=>{const link=el('a',null,'run-choice');link.href='?run='+encodeURIComponent(run.id);link.append(el('strong',run.label),el('span',run.id==='diverse200'?'학습 200개 · 2프레임 누적':run.id==='5e-5'?'낮춘 학습률':'기존 학습률'));if(run.id===data.run_id)link.setAttribute('aria-current','page');return link;}));
+  for(const name of ['train','validation','test']) $(name+'-demos').textContent=finite(plan[name+'_demos']) ? `${fmt(plan[name+'_demos'])}개` : '미기록';
+  $('frames').textContent=fmt(plan.frames_per_epoch);$('target').textContent=finite(plan.target_epochs)?`${fmt(plan.target_epochs)}회`:'미기록';
+  $('stop-rule').textContent=plan.stop_on_validation_success?(plan.scoring_protocol_id==='piper-strict-evaluation-v1'?'같은 epoch의 검증 20개 모두 엄격 평가를 통과하면 학습을 종료합니다. 작업 완료만으로는 성공으로 세지 않습니다.':'같은 epoch의 검증 20개 모두 성공하면 학습을 종료합니다.'):'최대 epoch까지 학습합니다.';
+  if(plan.test_enabled===false)$('test-demos').textContent='이번 실험 미사용';
+  $('data-scope').textContent='학습 100개와 검증 20개 시연을 분리합니다. '+(plan.test_enabled===false?'이번 5e-5 실험은 최종 테스트를 실행하지 않습니다.':'학습 종료 후 보류한 20개 장면을 테스트합니다.')+' 큐브와 목표 XY 위치의 기존 ±1cm 조건입니다. 검증 장면을 반복 사용한 결과이며 실물 로봇으로의 전이 성능은 아직 확인하지 않았습니다.';
+  if(selectedRun==='default'){document.querySelector('.workspace-footer p').textContent='중단된 실험의 학습·평가 기록입니다.';$('data-scope').textContent='학습 100개와 검증 20개 시연을 분리한 기존 ±1cm 조건의 실험 기록입니다. 학습 중단으로 최종 테스트는 진행하지 않습니다.';}
+  $('test-demos').hidden=true;$('test-demos').previousElementSibling.hidden=true;
+  if(selectedRun==='diverse200'){
+    $('data-scope').textContent='학습 200개와 검증 20개 · 큐브 1·2·3개, 색상·물체 위치·목표 위치·팔 시작 자세를 바꾼 장면입니다. 배치 중복을 검사했으며 검증 20개는 매 epoch 반복 평가합니다. 독립적인 최종 테스트는 없습니다. 배치 1, 2프레임 기울기 누적, 학습률 5e-5로 진행합니다.';
+    $('test-demos').textContent='별도 구성 안 함';
+    $('data-scope').nextElementSibling.textContent='모델만으로 최대 350회 행동합니다. 최고 중심 높이 80mm 초과, 목표 XY 오차 25mm 미만, 높이 20mm ±10mm, 속도 30mm/s 미만, TCP 거리 60mm 초과, 그리퍼 40mm 초과를 확인합니다. 마지막 5 ticks 안정 검사와 비대상 큐브 변위 30mm 이하 조건도 통과해야 합니다.';
+    document.querySelector('.workspace-footer p').textContent='Epoch 비교는 해당 epoch의 평가를 완료한 지표입니다. 20개 장면 검증은 장면별 결과와 영상을 보여줍니다.';
+    $('epoch-content').nextElementSibling.textContent='최고 모델은 검증에 성공한 장면 수로 선정합니다. 동률이면 더 이른 epoch를 선택합니다.';
+  }
+}
+if(selectedRun==='diverse200'){
+  $('tab-final').textContent='20개 장면 검증';
+  $('view-final').querySelector('h2').textContent='20개 장면 검증';
+  $('view-final').querySelector('.section-head p').textContent='각 epoch의 모델이 직접 실행한 기록 · 같은 20개를 반복 평가하는 검증용 장면입니다.';
+  $('diverse-epoch-control').hidden=false;
+  $('diverse-epoch').append(...Array.from({length:9},(_,i)=>{const option=el('option',`Epoch ${i+1}`);option.value=String(i+1);return option;}));
+}
+const metricSettings={
+  success:{title:'검증 성공 수 (20개)',max:20,series:[{label:'검증 성공',color:'var(--accent)',value:r=>r.validation_successes}]},
+  loss:{title:'학습 loss',series:[{label:'학습 평균',color:'var(--accent)',value:r=>r.training?.epoch_mean_loss}]}
+};
+function renderChart() {
+  const rows=snapshot?.epochs||[], setting=metricSettings[$('chart-metric').value], holder=$('chart-content');
+  if(!rows.length){holder.replaceChildren(empty('첫 epoch 평가를 기다리고 있습니다','검증 20개 장면의 평가가 끝나면 그래프에 추가됩니다.'));return;}
+  const values=setting.series.flatMap(s=>rows.map(s.value)).filter(finite);
+  if(!values.length){holder.replaceChildren(empty('이 지표는 아직 측정되지 않았습니다','다른 지표를 선택하거나 다음 평가 기록을 기다려 주세요.'));return;}
+  const box=el('div',null,'chart-panel'),scroll=el('div',null,'chart-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',setting.title+' 그래프');
+  const width=850,height=320,left=70,right=25,top=52,bottom=52,maximum=setting.max||Math.max(...values,0.001)*1.15;
+  const minEpoch=rows[0].epoch,maxEpoch=rows[rows.length-1].epoch;
+  const x=epoch=>left+(epoch-minEpoch)/(maxEpoch-minEpoch||1)*(width-left-right),y=value=>height-bottom-value/maximum*(height-top-bottom);
+  const graph=svg('svg',{viewBox:`0 0 ${width} ${height}`,class:'chart',role:'img','aria-label':`${setting.title}. ${rows.length}개 확정 epoch. 아래 표에서 수치를 확인할 수 있습니다.`});
+  graph.append(svg('text',{x:left,y:17},setting.title),svg('text',{x:width-right,y:17,'text-anchor':'end'},'상단: 누적 updates'));
+  for(let i=0;i<=4;i++){const value=maximum*i/4,cy=y(value);graph.append(svg('line',{x1:left,y1:cy,x2:width-right,y2:cy,class:'grid'}),svg('text',{x:left-12,y:cy+4,'text-anchor':'end'},fmt(value,setting.max?0:2)));}
+  const ticks=rows.filter((r,i)=>i===0||i===rows.length-1||i%Math.max(1,Math.ceil(rows.length/6))===0);
+  ticks.forEach(r=>{graph.append(svg('text',{x:x(r.epoch),y:height-bottom+24,'text-anchor':'middle'},r.epoch),svg('text',{x:x(r.epoch),y:top-13,'text-anchor':'middle'},fmt(r.global_step)));});
+  graph.append(svg('text',{x:(left+width-right)/2,y:height-8,'text-anchor':'middle'},'평가 완료 epoch'));
+  setting.series.forEach(series=>{let path='';rows.forEach((r,i)=>{const value=series.value(r);const connect=i&&finite(series.value(rows[i-1]));if(finite(value))path+=`${connect?'L':'M'}${x(r.epoch)},${y(value)} `;});graph.append(svg('path',{d:path,class:'series',stroke:series.color}));rows.forEach(r=>{const value=series.value(r);if(!finite(value))return;const dot=svg('circle',{cx:x(r.epoch),cy:y(value),r:4,fill:series.color,tabindex:'0','aria-label':`Epoch ${r.epoch}, ${series.label} ${fmt(value,3)}, ${fmt(r.global_step)} updates`});dot.append(svg('title',{},`Epoch ${r.epoch} · ${series.label} ${fmt(value,3)} · ${fmt(r.global_step)} updates`));graph.append(dot);});});
+  scroll.append(graph);box.append(scroll,el('p','그래프를 좌우로 스크롤하면 모든 epoch를 볼 수 있습니다.','hint chart-hint'));const legend=el('div',null,'legend');setting.series.forEach(series=>{const item=el('span');item.style.color=series.color;item.append(el('i'),document.createTextNode(series.label));legend.append(item);});box.append(legend);holder.replaceChildren(box);
+}
+function renderEpochs(data) {
+  const epochs=data.epochs||[];renderChart();$('epoch-count').textContent=`${epochs.length}개 epoch 평가 완료`;
+  $('download-csv').disabled=!epochs.length;$('download-json').disabled=!epochs.length;
+  if(!epochs.length){$('epoch-content').replaceChildren(empty('확정 평가 기록 없음','첫 epoch의 평가가 끝나면 기록이 추가됩니다.'));return;}
+  const rows=epochs.map(row=>{const name=el('span',`Epoch ${row.epoch}`);if(row.strict_scoring)name.append(el('span','엄격 평가','badge'));if(row.epoch===data.best?.epoch)name.append(el('span','최고','badge'));const score=el('span',`${row.strict_scoring?'엄격 ':''}${fmt(row.validation_successes)} / ${fmt(row.validation_attempts)}`);if(row.strict_scoring&&finite(row.task_successes))score.append(el('small',` · 실행상 작업 완료 ${fmt(row.task_successes)}`));return[name,fmt(row.global_step),fmt(row.training?.epoch_mean_loss,4,'미측정'),score];});
+  $('epoch-content').replaceChildren(table(['Epoch','Updates','학습 loss','성공 / 장면'],rows,'epoch-table','확정 epoch별 학습 및 검증 지표'));
+}
+function policyDetails(policies,label) {
+  const box=el('details'),summary=el('summary',label);box.append(summary);
+  const rows=(policies||[]).map(row=>[String(row.seed),row.strict_scoring?`${row.success?'엄격 평가 성공':'엄격 평가 실패'} · 실행상 작업 ${row.task_success?'완료':'미완료'}`:row.success===true?'성공':row.success===false?'실패':'미확정',fmt(row.steps),el('span',row.error||'없음','long-error')]);
+  if(rows.length)box.append(table(['Seed','결과','행동 수','종료 사유'],rows,'policy-table',label));else box.append(el('p','저장된 정책 평가가 없습니다.','hint'));
+  return box;
+}
+function renderFinal(data) {
+  if(selectedRun!=='diverse200')return;
+  if(selectedRun==='diverse200'){refreshDiverse();return;}
+  const entries=Object.entries(data.final_tests||{}),selection=data.final_selection||{},term=data.termination,holder=$('final-content');
+  if(data.plan?.test_enabled===false){holder.replaceChildren(empty('이번 실험은 최종 테스트를 사용하지 않습니다','5e-5 실험은 최대 4 epochs와 검증 20개 장면으로 경과를 확인합니다. 보류한 최종 테스트 장면은 사용하지 않습니다.'));return;}
+  if(!entries.length){holder.replaceChildren(empty('완료된 최종 테스트 기록 없음','최고 모델과 마지막 모델의 완료된 테스트 결과를 표시합니다. 검증 성공률을 최종 테스트 결과로 대신하지 않습니다.'));return;}
+  const rows=entries.map(([label,result])=>[label==='best'?'검증 기준 최고 모델':'마지막 모델',`Epoch ${selection[label]?.completed_epochs??'미기록'}`,`${fmt(result.test_successes)} / ${fmt(result.test_attempts)}`,label]);
+  const children=[table(['모델','종료 시점','테스트 성공','기록 이름'],rows,'final-table','최고 모델과 마지막 모델의 최종 테스트')];
+  if(term)children.push(el('p',`실제 학습 ${term.completed_epochs} epochs · 최대 ${data.plan?.target_epochs} epochs. ${term.reason==='validation_all_success'?'검증 20/20 성공 조건으로 종료했습니다.':'최대 학습량에 도달했습니다.'}`,'hint'));
+  const seen=new Set();entries.forEach(([label,result])=>{if(seen.has(result.checkpoint))return;seen.add(result.checkpoint);children.push(policyDetails(result.policy,`${label==='best'?'최고 모델':'마지막 모델'} · 테스트 장면별 결과`));});
+  if(seen.size<entries.length)children.push(el('p','최고 모델과 마지막 모델이 같은 체크포인트입니다. 한 번 실행한 테스트를 두 이름으로 표시하며, 독립된 두 번의 시험이 아닙니다.','hint'));
+  holder.replaceChildren(...children);
+}
+let diverseRequest=0, diverseSignature='', diverseEpochChosen=false;
+const colorNames={red:'빨강',green:'초록',blue:'파랑',yellow:'노랑'};
+$('diverse-epoch').addEventListener('change',()=>{diverseEpochChosen=true;diverseSignature='';refreshDiverse();});
+async function refreshDiverse(){
+  if(selectedRun!=='diverse200')return;
+  const request=++diverseRequest, holder=$('final-content');
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{
+    const selected=diverseEpochChosen?'?epoch='+encodeURIComponent($('diverse-epoch').value):'';
+    const response=await fetch('data/scenes-'+(diverseEpochChosen?Number($('diverse-epoch').value):9)+'.json',{cache:'no-store',signal:controller.signal});
+    if(!response.ok)throw new Error('HTTP '+response.status);
+    const data=await response.json();if(request!==diverseRequest)return;
+    if(!Array.isArray(data.cases)||data.cases.length!==20)throw new Error('장면 목록이 불완전합니다');
+    $('diverse-epoch').value=String(data.epoch);
+    holder.querySelector('[role="alert"]')?.remove();
+    const signature=JSON.stringify([data.epoch,data.evaluation_protocol_id,data.scoring_protocol_id,data.cases]);if(signature===diverseSignature)return;
+    diverseSignature=signature;
+    const count=data.counters, summary=el('p',`Epoch ${data.epoch} · ${count.success+count.failure}/20 평가 완료 · ${data.scoring_protocol_id==='piper-strict-evaluation-v1'?'엄격 ':''}성공 ${count.success} · 실패 ${count.failure} · 대기 ${count.pending} · 채점 대기 ${count.scoring_pending||0} · 운영 중단 ${count.operational_error}`,'phase-meta');
+    summary.setAttribute('aria-live','polite');const sections=[summary];
+    if(data.scoring_protocol_id==='piper-strict-evaluation-v1')sections.push(el('p',`작업 공간·관절 한계 위반은 엄격 평가 실패입니다. 원인 확인을 위해 실행은 계속합니다. 실행상 작업 완료 ${data.task_successes}/20은 엄격 성공 수와 별개입니다.`,'hint'));
+    for(const n of [1,2,3]){
+      const group=el('section',null,'test-group'),grid=el('div',null,'test-grid');group.append(el('h3',`큐브 ${n}개 · ${data.cases.filter(c=>c.cube_count===n).length}개 장면`));
+      for(const item of data.cases.filter(c=>c.cube_count===n)){
+        const card=el('article',null,'test-case'),figure=el('figure');
+        if(item.media.initial){const img=el('img');img.src=item.media.initial;img.alt=`장면 ${item.order}, ${colorNames[item.target_color]} 큐브를 옮기는 초기 배치`;img.width=256;img.height=256;img.loading='lazy';figure.append(img);}else figure.append(el('p','장면 이미지 준비 중','hint'));
+        figure.append(el('figcaption',item.media.initial?'실제 초기 장면':'생성 후 이미지 표시'));
+        const body=el('div',null,'test-case-body'),head=el('div',null,'test-case-head');
+        head.append(el('h4',`장면 ${String(item.order).padStart(2,'0')}`),el('span',item.strict_scoring&&['success','failure'].includes(item.state)?(item.state==='success'?'엄격 성공':'엄격 실패'):testStates[item.state]||'대기','test-state '+item.state));
+        body.append(head,el('p',`${colorNames[item.target_color]} 큐브를 흰색 목표에 옮기기`));
+        const instruction=el('p',item.instruction,'case-instruction');instruction.lang='en';body.append(instruction);
+        const strictText=diverseStrictText(item);if(strictText)body.append(el('p',strictText,'case-result'));
+        if(item.violations?.length)body.append(el('p',diverseViolations(item.violations),'case-result'));
+        body.append(el('p',item.error||(item.state==='success'?'들기·놓기·안정 검사 통과':item.state==='running'?'모델이 실행 중입니다.':item.state==='scoring_pending'?'실행 기록은 저장됐으며 엄격 평가 채점을 기다리고 있습니다.':item.state==='failure'?'성공 조건을 충족하지 못했습니다.':item.state==='operational_error'?'평가가 완료되지 않고 중단됐습니다.':'아직 모델로 실행하지 않았습니다.'),'case-result'));
+        if(finite(item.steps))body.append(el('p',`행동 ${item.steps}회 · 최대 중심 높이 ${fmt(item.max_cube_z*1000,1)}mm`));
+        const detail=el('button','영상·결과 보기');detail.type='button';detail.setAttribute('aria-label',`장면 ${item.order} 영상·결과 보기 · 새 창`);
+        detail.addEventListener('click',()=>resultPopup(`Epoch ${data.epoch} · 장면 ${String(item.order).padStart(2,'0')}`,main=>{
+          main.append(el('p',item.instruction),el('p',item.error||testStates[item.state]));
+          if(strictText)main.append(el('p',strictText));
+          if(item.violations?.length)main.append(el('p',diverseViolations(item.violations)));
+          if(finite(item.steps))main.append(el('p',`행동 ${item.steps}회 · 최대 중심 높이 ${fmt(item.max_cube_z*1000,1)}mm`));
+          const media=el('div',null,'popup-media');
+          if(!item.media.video)main.append(el('p','이 epoch의 모델 실행 영상은 평가 후 표시됩니다.','hint'));
+          popupMedia(media,item.media.video,'모델 실행 영상',true);
+          popupMedia(media,item.media.demo,'정답 시연 영상 · 학습 모델 실행 아님',true);
+          popupMedia(media,item.media.initial,'초기 장면');popupMedia(media,item.media.final,'최종 이미지');main.append(media);
+        }));
+        body.append(detail);card.append(figure,body);grid.append(card);
+      }
+      group.append(grid);sections.push(group);
+    }
+    holder.replaceChildren(...sections);
+  }catch(error){if(request!==diverseRequest)return;const notice=el('p','검증 기록을 읽지 못했습니다. 지금 새로고침으로 다시 확인해 주세요.','notice error');notice.setAttribute('role','alert');if(!holder.querySelector('[role="alert"]'))holder.prepend(notice);}
+  finally{clearTimeout(timeout);}
+}
+function diverseStrictText(item){
+  if(!item.strict_scoring||!['success','failure','scoring_pending'].includes(item.state))return '';
+  return `${item.state==='scoring_pending'?'엄격 평가 채점 대기':item.state==='success'?'엄격 평가 성공':'엄격 평가 실패'} · 실행상 작업 ${item.task_success?'완료':'미완료'}`;
+}
+function diverseViolations(items){return items.map(item=>`${({tcp_workspace_violation:'TCP 작업 공간 위반',joint_limit_intervention:'관절 한계 보정'})[item.kind]||item.kind} ${fmt(item.count)}${item.kind==='joint_limit_intervention'?'틱':item.kind==='tcp_workspace_violation'?'회':'건'}`).join(' · ');}
+const testStates={pending:'대기',running:'평가 중',scoring_pending:'채점 대기',success:'성공',failure:'정책 실패',operational_error:'운영 중단'};
+const checkLabels={goal_xy:'목표 위치',height:'놓인 높이',speed:'정지',retreated:'팔 후퇴',gripper_open:'그리퍼 열기'};
+function sceneDiagram(item) {
+  const scene=item.scene||{},drawing=svg('svg',{viewBox:'0 0 240 240',role:'img','aria-label':item.title+' 평면 배치도식 · 실제 렌더가 아닙니다'});
+  drawing.append(svg('rect',{x:18,y:18,width:204,height:204,fill:'var(--paper)',stroke:'var(--rule)'}));
+  const x=v=>18+(v-.25)/.29*204,y=v=>222-(v+.10)/.33*204;
+  const color=rgb=>'rgb('+rgb.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')+')';
+  const object=(p,size,fill,yaw=0,cylinder=false)=>{if(!Array.isArray(p))return;const cx=x(p[0]),cy=y(p[1]),w=size[0]/.29*204,h=size[1]/.33*204;drawing.append(cylinder?svg('ellipse',{cx,cy,rx:w/2,ry:h/2,fill,stroke:'var(--ink)','stroke-width':.6}):svg('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,fill,stroke:'var(--ink)','stroke-width':.6,transform:`rotate(${-yaw*180/Math.PI} ${cx} ${cy})`}));};
+  if(scene.goal_position){const p=scene.goal_position;drawing.append(svg('ellipse',{cx:x(p[0]),cy:y(p[1]),rx:.025/.29*204,ry:.025/.33*204,fill:'none',stroke:'var(--good)','stroke-width':1.5,'stroke-dasharray':'3 3'}),svg('text',{x:x(p[0]),y:y(p[1])-22,'text-anchor':'middle'},'목표'));}
+  (scene.extras||[]).forEach(o=>object(o.position,o.size,color(o.color||[.4,.4,.4])));
+  object(scene.cube_position,scene.dimensions||[.04,.04,.04],color(scene.cube_color||[.85,.04,.04]),scene.cube_yaw_rad||0,scene.shape==='cylinder');
+  drawing.append(svg('path',{d:'M29 206 L53 206 M49 202 L53 206 L49 210 M29 206 L29 182 M25 186 L29 182 L33 186',fill:'none',stroke:'var(--muted)','stroke-width':1}),svg('text',{x:58,y:210},'X'),svg('text',{x:25,y:175},'Y'));
+  return drawing;
+}
+function renderGeneralization(data) {
+  const counts=data.counters,holder=$('test-content');
+  const focusCase=document.activeElement?.closest('.test-case')?.dataset.case;
+  const overall={pending:'평가 대기',startup:'장면 준비 검사',running:'평가 진행 중',stopped:'평가 중단',paused:'사용자 요청으로 평가 보류',complete:'평가 완료'};
+  $('test-model').textContent=`평가 모델: 5e-5 · ${data.model?.epoch?'Epoch '+data.model.epoch:'선택 대기'} · 검증 20/20 모델. 이 실험에 대한 35개 상황 평가입니다.`;
+  $('test-progress-label').textContent=`${overall[data.status]||'상태 확인 중'} · ${counts.completed} / ${counts.total} 완료`;
+  $('test-progress').value=counts.completed;$('test-progress').max=counts.total;
+  $('test-counts').replaceChildren(...[['성공',counts.success],['정책 실패',counts.failure],['평가 중',counts.running],['대기',counts.pending],['운영 중단',counts.operational_error]].map(([label,n])=>{const span=el('span',label+' ');span.append(el('strong',`${n}개`));return span;}));
+  const groups=[...new Map(data.cases.map(c=>[c.group,c.group_label])).entries()],select=$('test-group-filter'),chosen=select.value;
+  select.replaceChildren(el('option','전체 7개 유형'),...groups.map(([id,label])=>{const option=el('option',label);option.value=id;return option;}));select.options[0].value='all';select.value=groups.some(([id])=>id===chosen)?chosen:'all';
+  const state=$('test-state-filter').value,sections=[];
+  for(const [group,label]of groups){
+    if(select.value!=='all'&&select.value!==group)continue;
+    const all=data.cases.filter(c=>c.group===group),cases=all.filter(c=>state==='all'||c.state===state);if(!cases.length)continue;
+    const section=el('section',null,'test-group'),heading=el('div',null,'test-group-heading'),grid=el('div',null,'test-grid');
+    heading.append(el('h3',label),el('span',`완료 ${all.filter(c=>['success','failure'].includes(c.state)).length}/5 · 성공 ${all.filter(c=>c.state==='success').length}개`));
+    for(const item of cases){
+      const card=el('article',null,'test-case');card.dataset.case=item.id;
+      const figure=el('figure'),caption=el('figcaption',item.media.initial?'실제 초기 장면':'평면 배치도식 · 실제 이미지 대기');
+      if(item.media.initial){const link=el('a'),img=el('img');link.href=item.media.initial;link.target='_blank';link.rel='noopener';img.src=item.media.initial;img.alt=item.title+' 초기 장면';img.loading='lazy';img.width=256;img.height=256;img.addEventListener('error',()=>{link.replaceWith(sceneDiagram(item));caption.textContent='이미지 읽기 대기 · 평면 배치도식';},{once:true});link.append(img);figure.append(link);}else figure.append(sceneDiagram(item));
+      figure.append(caption);const body=el('div',null,'test-case-body'),head=el('div',null,'test-case-head');head.append(el('h4',`장면 ${String(item.order).padStart(2,'0')} · 짝 ${item.pair}`),el('span',testStates[item.state]||'미확정','test-state '+item.state));body.append(head,el('p',item.title));
+      const metric=item.metrics;
+      let explanation=item.deferred_by_user?'사용자 요청으로 보류했습니다.':item.state==='success'?'성공 조건과 정착 검사 통과':item.state==='running'?'모델이 이 장면을 평가하고 있습니다.':item.state==='pending'?'차례를 기다리고 있습니다.':'성공 조건 미충족';
+      if(['failure','operational_error'].includes(item.state)){const checks=(metric?.failure_checks||[]).map(k=>checkLabels[k]||k);if(finite(metric?.max_cube_z)&&metric.max_cube_z<=.08)checks.unshift('상승 높이');explanation=item.error||(checks.length?'미충족: '+checks.join(' · '):item.state==='operational_error'?'실행이 중단됐습니다.':'성공 조건 미충족');}
+      body.append(el('p',explanation,'case-result'));
+      if(metric)body.append(el('p',`XY 오차 ${fmt(metric.final_xy_mm,1,'미측정')}mm · 행동 ${fmt(metric.steps)}회`));
+      const detail=el('button','영상·결과 보기');detail.type='button';detail.setAttribute('aria-label',`장면 ${item.order} 영상·결과 보기 · 새 창`);
+      detail.addEventListener('click',()=>resultPopup(`장면 ${String(item.order).padStart(2,'0')} · ${item.title}`,main=>{
+        main.append(el('p',explanation),el('p',item.description),el('p',item.instruction));
+        if(metric)main.append(el('p',`XY 오차 ${fmt(metric.final_xy_mm,1,'미측정')}mm · 행동 ${fmt(metric.steps)}회 · 최대 높이 ${fmt(finite(metric.max_cube_z)?metric.max_cube_z*1000:null,1,'미측정')}mm`));
+        const media=el('div',null,'popup-media');popupMedia(media,item.media.gif,'동작 GIF');popupMedia(media,item.media.final,'최종 이미지');popupMedia(media,item.media.initial,'초기 장면');main.append(media);
+      }));body.append(detail);card.append(figure,body);grid.append(card);
+    }
+    section.append(heading,grid);sections.push(section);
+  }
+  holder.replaceChildren(...(sections.length?sections:[empty('해당하는 장면이 없습니다','상황 유형이나 평가 상태 필터를 바꿔 주세요.')]));
+  if(focusCase)holder.querySelector(`[data-case="${CSS.escape(focusCase)}"] button`)?.focus({preventScroll:true});
+}
+async function refreshGeneralization() {
+  if(selectedRun!=='5e-5')return;
+  if(testLoading)return;testLoading=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{const response=await fetch('data/generalization.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(data.suite_id!=='piper-generalization-35-v1'||!Array.isArray(data.cases)||!data.counters)throw new Error('Invalid evaluation snapshot');testSnapshot=data;renderGeneralization(data);$('test-connection-error').hidden=true;if(activeView==='generalization')$('updated').textContent='기록 내보낸 시각 '+stamp(data.generated_at);}
+  catch(error){const notice=$('test-connection-error');notice.hidden=false;notice.textContent='35개 평가 기록을 새로 읽지 못했습니다. '+(testSnapshot?`마지막 ${stamp(testSnapshot.generated_at)} 기록을 유지합니다. `:'')+'지금 새로고침을 눌러 다시 연결해 주세요.';}
+  finally{clearTimeout(timeout);testLoading=false;}
+}
+function render(data) {renderRunInfo(data);renderEpochs(data);renderFinal(data);if(activeView!=='generalization')$('updated').textContent='기록 내보낸 시각 '+stamp(data.generated_at);}
+async function refresh() {
+  if(loading)return;loading=true;$('refresh').disabled=true;$('refresh').textContent='불러오는 중';
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+  try{const response=await fetch('data/'+encodeURIComponent(selectedRun)+'.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(data.service!=='piper-live-dashboard-v1'||data.run_id!==selectedRun||!Array.isArray(data.runs)||!Array.isArray(data.epochs))throw new Error('실험 데이터 형식이 다릅니다');snapshot=data;render(data);$('connection-error').hidden=true;}
+  catch(error){const notice=$('connection-error');notice.hidden=false;notice.replaceChildren(el('strong','실험 기록을 새로 읽지 못했습니다.'),document.createTextNode(snapshot?`마지막으로 읽은 ${stamp(snapshot.generated_at)} 기록을 표시하고 있습니다. 페이지를 새로고침해 주세요.`:'공개 결과 파일을 불러오지 못했습니다. 페이지를 새로고침해 주세요.'));if(!snapshot)$('updated').textContent='갱신하지 못함';}
+  finally{clearTimeout(timeout);if(activeView==='generalization')await refreshGeneralization();loading=false;$('refresh').disabled=false;$('refresh').textContent='지금 새로고침';}
+}
+function download(kind) {
+  if(!snapshot?.epochs?.length)return;let content,type;
+  if(kind==='json'){content=JSON.stringify({generated_at:snapshot.generated_at,run_name:snapshot.run_name,plan:snapshot.plan,epochs:snapshot.epochs,best:snapshot.best,termination:snapshot.termination,final_tests:snapshot.final_tests},null,2);type='application/json';}
+  else{const rows=[['epoch','updates','train_loss','validation_loss','successes','attempts','valid_action_rate','phase_balanced_translation_error_mm','gripper_error_rate'],...snapshot.epochs.map(r=>[r.epoch,r.global_step,r.training?.epoch_mean_loss,r.validation?.mean_loss,r.validation_successes,r.validation_attempts,r.validation?.valid_action_rate,r.validation?.macro_translation_error_mm,r.validation?.gripper_error_rate])];content='\ufeff'+rows.map(row=>row.map(value=>value==null?'':String(value)).join(',')).join('\r\n');type='text/csv;charset=utf-8';}
+  const url=URL.createObjectURL(new Blob([content],{type})),anchor=el('a');anchor.href=url;anchor.download=`piper-${selectedRun}-epoch-metrics.${kind}`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('refresh').addEventListener('click',refresh);$('chart-metric').addEventListener('change',renderChart);$('download-csv').addEventListener('click',()=>download('csv'));$('download-json').addEventListener('click',()=>download('json'));$('test-group-filter')?.addEventListener('change',()=>{if(testSnapshot)renderGeneralization(testSnapshot);});$('test-state-filter')?.addEventListener('change',()=>{if(testSnapshot)renderGeneralization(testSnapshot);});setInterval(()=>{if($('auto-refresh').checked&&!document.hidden)refresh();},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('auto-refresh').checked)refresh();});initLowLrAnalysis();initLossAnalysis();const requestedView=new URLSearchParams(location.search).get('view');useView(availableViews.includes(requestedView)?requestedView:'epochs');refresh();
+})();
+</script>
+</body>
+</html>
