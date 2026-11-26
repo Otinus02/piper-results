@@ -151,9 +151,14 @@ function table(headings, rows, className, label) {
 const availableViews=selectedRun==='diverse200'?['epochs','final','generalization']:selectedRun==='5e-5'?['epochs','generalization','analysis']:['epochs','analysis'];
 for(const button of document.querySelectorAll('[data-view]'))button.hidden=!availableViews.includes(button.dataset.view);
 if(selectedRun==='diverse200'){
-  $('tab-generalization').textContent='상황 평가';
+  $('tab-generalization').textContent='30개 상황 평가';
   const section=$('view-generalization');
-  section.replaceChildren(el('h2','상황 평가'),empty('평가 데이터셋 준비 전','새 평가 데이터셋이 준비되면 이곳에 표시합니다.'));
+  section.querySelector('h2').textContent='30개 상황 평가';
+  section.querySelector('.section-head p').textContent='기본 배치, 넓은 배치의 큐브 1·2·3개, 장애물, 형태 변경 · 유형별 5개 장면';
+  $('test-model').textContent='다양한 장면 · 5e-5 · Epoch 10 모델';
+  $('test-progress').max=30;
+  $('test-group-filter').options[0].textContent='전체 6개 유형';
+  section.lastElementChild.textContent='완료된 장면에서 실행 영상과 최종 이미지를 볼 수 있습니다. 대기 중인 장면은 고정된 초기 배치로 표시합니다.';
 }
 function resultPopup(title, build) {
   const width=Math.min(1800,screen.availWidth-48),height=Math.min(900,screen.availHeight-100);
@@ -253,16 +258,20 @@ if(selectedRun==='diverse200'){
   $('view-final').querySelector('h2').textContent='20개 장면 검증';
   $('view-final').querySelector('.section-head p').textContent='각 epoch의 모델이 직접 실행한 기록 · 같은 20개를 반복 평가하는 검증용 장면입니다.';
   $('diverse-epoch-control').hidden=false;
-  $('diverse-epoch').append(...Array.from({length:9},(_,i)=>{const option=el('option',`Epoch ${i+1}`);option.value=String(i+1);return option;}));
+  $('diverse-epoch').append(...Array.from({length:10},(_,i)=>{const option=el('option',`Epoch ${i+1}`);option.value=String(i+1);return option;}));
 }
 const metricSettings={
-  success:{title:'검증 성공 수 (20개)',max:20,series:[{label:'검증 성공',color:'var(--accent)',value:r=>r.validation_successes}]},
+  success:{title:'검증 성공 수 (20개)',max:20,series:[
+    {label:'검증 성공',color:'var(--accent)',value:r=>r.validation_successes},
+    {label:'목표에 걸쳐 놓음',color:'var(--good)',dashed:true,value:r=>r.goal_overlap_count}
+  ]},
   loss:{title:'학습 loss',series:[{label:'학습 평균',color:'var(--accent)',value:r=>r.training?.epoch_mean_loss}]}
 };
 function renderChart() {
   const rows=snapshot?.epochs||[], setting=metricSettings[$('chart-metric').value], holder=$('chart-content');
   if(!rows.length){holder.replaceChildren(empty('첫 epoch 평가를 기다리고 있습니다','검증 20개 장면의 평가가 끝나면 그래프에 추가됩니다.'));return;}
-  const values=setting.series.flatMap(s=>rows.map(s.value)).filter(finite);
+  const plottedSeries=setting.series.filter(s=>rows.some(r=>finite(s.value(r))));
+  const values=plottedSeries.flatMap(s=>rows.map(s.value)).filter(finite);
   if(!values.length){holder.replaceChildren(empty('이 지표는 아직 측정되지 않았습니다','다른 지표를 선택하거나 다음 평가 기록을 기다려 주세요.'));return;}
   const box=el('div',null,'chart-panel'),scroll=el('div',null,'chart-scroll');scroll.tabIndex=0;scroll.setAttribute('role','region');scroll.setAttribute('aria-label',setting.title+' 그래프');
   const width=850,height=320,left=70,right=25,top=52,bottom=52,maximum=setting.max||Math.max(...values,0.001)*1.15;
@@ -274,14 +283,50 @@ function renderChart() {
   const ticks=rows.filter((r,i)=>i===0||i===rows.length-1||i%Math.max(1,Math.ceil(rows.length/6))===0);
   ticks.forEach(r=>{graph.append(svg('text',{x:x(r.epoch),y:height-bottom+24,'text-anchor':'middle'},r.epoch),svg('text',{x:x(r.epoch),y:top-13,'text-anchor':'middle'},fmt(r.global_step)));});
   graph.append(svg('text',{x:(left+width-right)/2,y:height-8,'text-anchor':'middle'},'평가 완료 epoch'));
-  setting.series.forEach(series=>{let path='';rows.forEach((r,i)=>{const value=series.value(r);const connect=i&&finite(series.value(rows[i-1]));if(finite(value))path+=`${connect?'L':'M'}${x(r.epoch)},${y(value)} `;});graph.append(svg('path',{d:path,class:'series',stroke:series.color}));rows.forEach(r=>{const value=series.value(r);if(!finite(value))return;const dot=svg('circle',{cx:x(r.epoch),cy:y(value),r:4,fill:series.color,tabindex:'0','aria-label':`Epoch ${r.epoch}, ${series.label} ${fmt(value,3)}, ${fmt(r.global_step)} updates`});dot.append(svg('title',{},`Epoch ${r.epoch} · ${series.label} ${fmt(value,3)} · ${fmt(r.global_step)} updates`));graph.append(dot);});});
-  scroll.append(graph);box.append(scroll,el('p','그래프를 좌우로 스크롤하면 모든 epoch를 볼 수 있습니다.','hint chart-hint'));const legend=el('div',null,'legend');setting.series.forEach(series=>{const item=el('span');item.style.color=series.color;item.append(el('i'),document.createTextNode(series.label));legend.append(item);});box.append(legend);holder.replaceChildren(box);
+  const legend=el('div',null,'legend');
+  plottedSeries.forEach(series=>{
+    let path='';
+    rows.forEach((row,index)=>{
+      const value=series.value(row);
+      if(!finite(value))return;
+      const previous=rows[index-1];
+      const connect=previous&&finite(series.value(previous))&&(!series.dashed||previous.epoch===row.epoch-1);
+      path+=`${connect?'L':'M'}${x(row.epoch)},${y(value)} `;
+    });
+    const line=svg('path',{d:path,class:'series',stroke:series.color});
+    if(series.dashed)line.setAttribute('stroke-dasharray','6 4');
+    graph.append(line);
+    rows.forEach(row=>{
+      const value=series.value(row);
+      if(!finite(value))return;
+      const display=setting===metricSettings.success?fmt(value)+'개':fmt(value,3);
+      const label=`Epoch ${row.epoch} · ${series.label} ${display} · ${fmt(row.global_step)} updates`;
+      const marker=series.dashed?{r:6,fill:'none',stroke:series.color,'stroke-width':2}:{r:4,fill:series.color};
+      const dot=svg('circle',{cx:x(row.epoch),cy:y(value),...marker,tabindex:'0','aria-label':label});
+      dot.append(svg('title',{},label));graph.append(dot);
+    });
+    const item=el('span'),swatch=el('i');
+    item.style.color=series.color;
+    if(series.dashed)swatch.style.borderTopStyle='dashed';
+    item.append(swatch,document.createTextNode(series.label));legend.append(item);
+  });
+  scroll.append(graph);box.append(scroll,el('p','그래프를 좌우로 스크롤하면 모든 epoch를 볼 수 있습니다.','hint chart-hint'),legend);
+  if(setting===metricSettings.success&&rows.some(row=>'goal_overlap_count' in row)){
+    const missing=rows.filter(row=>!finite(row.goal_overlap_count));
+    box.append(el('p','점선은 평가 종료 시 큐브 밑면과 바닥의 간격이 1mm 이내이고, 위에서 본 목표 큐브와 목표 네모가 조금이라도 겹친 장면 수입니다.'+(missing.length?' 최종 기록이 부족한 epoch는 점선을 비워 둡니다.':''),'hint'));
+    for(const row of missing){
+      const low=row.goal_overlap_confirmed,unknown=row.goal_overlap_unresolved;
+      if(Number.isInteger(low)&&Number.isInteger(unknown)&&unknown>0)
+        box.append(el('p',`Epoch ${row.epoch}은 ${low}~${low+unknown}개 · ${unknown}개 장면의 최종 자세 미기록`,'hint'));
+    }
+  }
+  holder.replaceChildren(box);
 }
 function renderEpochs(data) {
   const epochs=data.epochs||[];renderChart();$('epoch-count').textContent=`${epochs.length}개 epoch 평가 완료`;
   $('download-csv').disabled=!epochs.length;$('download-json').disabled=!epochs.length;
   if(!epochs.length){$('epoch-content').replaceChildren(empty('확정 평가 기록 없음','첫 epoch의 평가가 끝나면 기록이 추가됩니다.'));return;}
-  const rows=epochs.map(row=>{const name=el('span',`Epoch ${row.epoch}`);if(row.strict_scoring)name.append(el('span','엄격 평가','badge'));if(row.epoch===data.best?.epoch)name.append(el('span','최고','badge'));const score=el('span',`${row.strict_scoring?'엄격 ':''}${fmt(row.validation_successes)} / ${fmt(row.validation_attempts)}`);if(row.strict_scoring&&finite(row.task_successes))score.append(el('small',` · 실행상 작업 완료 ${fmt(row.task_successes)}`));return[name,fmt(row.global_step),fmt(row.training?.epoch_mean_loss,4,'미측정'),score];});
+  const rows=epochs.map(row=>{const name=el('span',`Epoch ${row.epoch}`);if(row.strict_scoring)name.append(el('span','엄격 평가','badge'));if(row.epoch===data.best?.epoch)name.append(el('span','최고','badge'));const score=el('span',`${row.strict_scoring?'엄격 ':''}${fmt(row.validation_successes)} / ${fmt(row.validation_attempts)}`);if(row.strict_scoring&&finite(row.task_successes))score.append(el('small',` · 실행상 작업 완료 ${fmt(row.task_successes)}`));if(finite(row.goal_overlap_count))score.append(el('span',` · 목표에 걸친 장면 ${fmt(row.goal_overlap_count)}개`,'sr-only'));return[name,fmt(row.global_step),fmt(row.training?.epoch_mean_loss,4,'미측정'),score];});
   $('epoch-content').replaceChildren(table(['Epoch','Updates','학습 loss','성공 / 장면'],rows,'epoch-table','확정 epoch별 학습 및 검증 지표'));
 }
 function policyDetails(policies,label) {
@@ -312,7 +357,7 @@ async function refreshDiverse(){
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
   try{
     const selected=diverseEpochChosen?'?epoch='+encodeURIComponent($('diverse-epoch').value):'';
-    const response=await fetch('data/scenes-'+(diverseEpochChosen?Number($('diverse-epoch').value):9)+'.json',{cache:'no-store',signal:controller.signal});
+    const response=await fetch('data/scenes-'+(diverseEpochChosen?Number($('diverse-epoch').value):10)+'.json',{cache:'no-store',signal:controller.signal});
     if(!response.ok)throw new Error('HTTP '+response.status);
     const data=await response.json();if(request!==diverseRequest)return;
     if(!Array.isArray(data.cases)||data.cases.length!==20)throw new Error('장면 목록이 불완전합니다');
@@ -367,11 +412,17 @@ const checkLabels={goal_xy:'목표 위치',height:'놓인 높이',speed:'정지'
 function sceneDiagram(item) {
   const scene=item.scene||{},drawing=svg('svg',{viewBox:'0 0 240 240',role:'img','aria-label':item.title+' 평면 배치도식 · 실제 렌더가 아닙니다'});
   drawing.append(svg('rect',{x:18,y:18,width:204,height:204,fill:'var(--paper)',stroke:'var(--rule)'}));
-  const x=v=>18+(v-.25)/.29*204,y=v=>222-(v+.10)/.33*204;
+  const wide=selectedRun==='diverse200',spanX=wide ? .45 : .29,spanY=wide ? .45 : .33;
+  const x=v=>18+(v-(wide ? .175 : .25))/spanX*204,y=v=>222-(v+(wide ? .225 : .10))/spanY*204;
   const color=rgb=>'rgb('+rgb.map(v=>Math.round(Math.max(0,Math.min(1,v))*255)).join(',')+')';
-  const object=(p,size,fill,yaw=0,cylinder=false)=>{if(!Array.isArray(p))return;const cx=x(p[0]),cy=y(p[1]),w=size[0]/.29*204,h=size[1]/.33*204;drawing.append(cylinder?svg('ellipse',{cx,cy,rx:w/2,ry:h/2,fill,stroke:'var(--ink)','stroke-width':.6}):svg('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,fill,stroke:'var(--ink)','stroke-width':.6,transform:`rotate(${-yaw*180/Math.PI} ${cx} ${cy})`}));};
-  if(scene.goal_position){const p=scene.goal_position;drawing.append(svg('ellipse',{cx:x(p[0]),cy:y(p[1]),rx:.025/.29*204,ry:.025/.33*204,fill:'none',stroke:'var(--good)','stroke-width':1.5,'stroke-dasharray':'3 3'}),svg('text',{x:x(p[0]),y:y(p[1])-22,'text-anchor':'middle'},'목표'));}
-  (scene.extras||[]).forEach(o=>object(o.position,o.size,color(o.color||[.4,.4,.4])));
+  const object=(p,size,fill,yaw=0,cylinder=false)=>{if(!Array.isArray(p))return;const cx=x(p[0]),cy=y(p[1]),w=size[0]/spanX*204,h=size[1]/spanY*204;drawing.append(cylinder?svg('ellipse',{cx,cy,rx:w/2,ry:h/2,fill,stroke:'var(--ink)','stroke-width':.6}):svg('rect',{x:cx-w/2,y:cy-h/2,width:w,height:h,fill,stroke:'var(--ink)','stroke-width':.6,transform:`rotate(${-yaw*180/Math.PI} ${cx} ${cy})`}));};
+  if(scene.goal_position){
+    const p=scene.goal_position;
+    if(wide)object(p,[.08,.08],color(scene.goal_rgb||[.95,.95,.95]));
+    else drawing.append(svg('ellipse',{cx:x(p[0]),cy:y(p[1]),rx:.025/spanX*204,ry:.025/spanY*204,fill:'none',stroke:'var(--good)','stroke-width':1.5,'stroke-dasharray':'3 3'}));
+    drawing.append(svg('text',{x:x(p[0]),y:y(p[1])-22,'text-anchor':'middle'},'목표'));
+  }
+  (scene.extras||[]).forEach(o=>object(o.position,o.size,color(o.color||[.4,.4,.4]),o.yaw||0));
   object(scene.cube_position,scene.dimensions||[.04,.04,.04],color(scene.cube_color||[.85,.04,.04]),scene.cube_yaw_rad||0,scene.shape==='cylinder');
   drawing.append(svg('path',{d:'M29 206 L53 206 M49 202 L53 206 L49 210 M29 206 L29 182 M25 186 L29 182 L33 186',fill:'none',stroke:'var(--muted)','stroke-width':1}),svg('text',{x:58,y:210},'X'),svg('text',{x:25,y:175},'Y'));
   return drawing;
@@ -380,12 +431,12 @@ function renderGeneralization(data) {
   const counts=data.counters,holder=$('test-content');
   const focusCase=document.activeElement?.closest('.test-case')?.dataset.case;
   const overall={pending:'평가 대기',startup:'장면 준비 검사',running:'평가 진행 중',stopped:'평가 중단',paused:'사용자 요청으로 평가 보류',complete:'평가 완료'};
-  $('test-model').textContent=`평가 모델: 5e-5 · ${data.model?.epoch?'Epoch '+data.model.epoch:'선택 대기'} · 검증 20/20 모델. 이 실험에 대한 35개 상황 평가입니다.`;
-  $('test-progress-label').textContent=`${overall[data.status]||'상태 확인 중'} · ${counts.completed} / ${counts.total} 완료`;
+  $('test-model').textContent=selectedRun==='diverse200'?'다양한 장면 · 5e-5 · Epoch 10 모델':`초기 데이터 · 5e-5 · ${data.model?.epoch?'Epoch '+data.model.epoch:'선택 대기'} · 검증 20/20 모델`;
+  $('test-progress-label').textContent=`${data.exported && counts.completed<counts.total?'공개 시점 기준 · ':''}${overall[data.status]||'상태 확인 중'} · ${counts.completed} / ${counts.total} 완료`;
   $('test-progress').value=counts.completed;$('test-progress').max=counts.total;
   $('test-counts').replaceChildren(...[['성공',counts.success],['정책 실패',counts.failure],['평가 중',counts.running],['대기',counts.pending],['운영 중단',counts.operational_error]].map(([label,n])=>{const span=el('span',label+' ');span.append(el('strong',`${n}개`));return span;}));
   const groups=[...new Map(data.cases.map(c=>[c.group,c.group_label])).entries()],select=$('test-group-filter'),chosen=select.value;
-  select.replaceChildren(el('option','전체 7개 유형'),...groups.map(([id,label])=>{const option=el('option',label);option.value=id;return option;}));select.options[0].value='all';select.value=groups.some(([id])=>id===chosen)?chosen:'all';
+  select.replaceChildren(el('option',`전체 ${groups.length}개 유형`),...groups.map(([id,label])=>{const option=el('option',label);option.value=id;return option;}));select.options[0].value='all';select.value=groups.some(([id])=>id===chosen)?chosen:'all';
   const state=$('test-state-filter').value,sections=[];
   for(const [group,label]of groups){
     if(select.value!=='all'&&select.value!==group)continue;
@@ -396,7 +447,7 @@ function renderGeneralization(data) {
       const card=el('article',null,'test-case');card.dataset.case=item.id;
       const figure=el('figure'),caption=el('figcaption',item.media.initial?'실제 초기 장면':'평면 배치도식 · 실제 이미지 대기');
       if(item.media.initial){const link=el('a'),img=el('img');link.href=item.media.initial;link.target='_blank';link.rel='noopener';img.src=item.media.initial;img.alt=item.title+' 초기 장면';img.loading='lazy';img.width=256;img.height=256;img.addEventListener('error',()=>{link.replaceWith(sceneDiagram(item));caption.textContent='이미지 읽기 대기 · 평면 배치도식';},{once:true});link.append(img);figure.append(link);}else figure.append(sceneDiagram(item));
-      figure.append(caption);const body=el('div',null,'test-case-body'),head=el('div',null,'test-case-head');head.append(el('h4',`장면 ${String(item.order).padStart(2,'0')} · 짝 ${item.pair}`),el('span',testStates[item.state]||'미확정','test-state '+item.state));body.append(head,el('p',item.title));
+      figure.append(caption);const body=el('div',null,'test-case-body'),head=el('div',null,'test-case-head');head.append(el('h4',`장면 ${String(item.order).padStart(2,'0')}`+(item.pair==null?'':` · 짝 ${item.pair}`)),el('span',testStates[item.state]||'미확정','test-state '+item.state));body.append(head,el('p',item.title));
       const metric=item.metrics;
       let explanation=item.deferred_by_user?'사용자 요청으로 보류했습니다.':item.state==='success'?'성공 조건과 정착 검사 통과':item.state==='running'?'모델이 이 장면을 평가하고 있습니다.':item.state==='pending'?'차례를 기다리고 있습니다.':'성공 조건 미충족';
       if(['failure','operational_error'].includes(item.state)){const checks=(metric?.failure_checks||[]).map(k=>checkLabels[k]||k);if(finite(metric?.max_cube_z)&&metric.max_cube_z<=.08)checks.unshift('상승 높이');explanation=item.error||(checks.length?'미충족: '+checks.join(' · '):item.state==='operational_error'?'실행이 중단됐습니다.':'성공 조건 미충족');}
@@ -406,7 +457,7 @@ function renderGeneralization(data) {
       detail.addEventListener('click',()=>resultPopup(`장면 ${String(item.order).padStart(2,'0')} · ${item.title}`,main=>{
         main.append(el('p',explanation),el('p',item.description),el('p',item.instruction));
         if(metric)main.append(el('p',`XY 오차 ${fmt(metric.final_xy_mm,1,'미측정')}mm · 행동 ${fmt(metric.steps)}회 · 최대 높이 ${fmt(finite(metric.max_cube_z)?metric.max_cube_z*1000:null,1,'미측정')}mm`));
-        const media=el('div',null,'popup-media');popupMedia(media,item.media.gif,'동작 GIF');popupMedia(media,item.media.final,'최종 이미지');popupMedia(media,item.media.initial,'초기 장면');main.append(media);
+        const media=el('div',null,'popup-media');popupMedia(media,item.media.video,'모델 실행 영상',true);popupMedia(media,item.media.gif,'동작 GIF');popupMedia(media,item.media.final,'최종 이미지');popupMedia(media,item.media.initial,'초기 장면');main.append(media);
       }));body.append(detail);card.append(figure,body);grid.append(card);
     }
     section.append(heading,grid);sections.push(section);
@@ -415,10 +466,10 @@ function renderGeneralization(data) {
   if(focusCase)holder.querySelector(`[data-case="${CSS.escape(focusCase)}"] button`)?.focus({preventScroll:true});
 }
 async function refreshGeneralization() {
-  if(selectedRun!=='5e-5')return;
+  if(!availableViews.includes('generalization'))return;
   if(testLoading)return;testLoading=true;const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
-  try{const response=await fetch('data/generalization.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(data.suite_id!=='piper-generalization-35-v1'||!Array.isArray(data.cases)||!data.counters)throw new Error('Invalid evaluation snapshot');testSnapshot=data;renderGeneralization(data);$('test-connection-error').hidden=true;if(activeView==='generalization')$('updated').textContent='기록 내보낸 시각 '+stamp(data.generated_at);}
-  catch(error){const notice=$('test-connection-error');notice.hidden=false;notice.textContent='35개 평가 기록을 새로 읽지 못했습니다. '+(testSnapshot?`마지막 ${stamp(testSnapshot.generated_at)} 기록을 유지합니다. `:'')+'지금 새로고침을 눌러 다시 연결해 주세요.';}
+  try{const response=await fetch(selectedRun==='diverse200'?'data/diverse-generalization.json':'data/generalization.json',{cache:'no-store',signal:controller.signal});if(!response.ok)throw new Error('HTTP '+response.status);const data=await response.json();if(data.suite_id!==(selectedRun==='diverse200'?'piper-diverse-epoch10-30-v1':'piper-generalization-35-v1')||!Array.isArray(data.cases)||!data.counters)throw new Error('Invalid evaluation snapshot');testSnapshot=data;renderGeneralization(data);$('test-connection-error').hidden=true;if(activeView==='generalization')$('updated').textContent='기록 내보낸 시각 '+stamp(data.generated_at);}
+  catch(error){const notice=$('test-connection-error');notice.hidden=false;notice.textContent='상황 평가 기록을 새로 읽지 못했습니다. '+(testSnapshot?`마지막 ${stamp(testSnapshot.generated_at)} 기록을 유지합니다. `:'')+'페이지를 새로고침해 주세요.';}
   finally{clearTimeout(timeout);testLoading=false;}
 }
 function render(data) {renderRunInfo(data);renderEpochs(data);renderFinal(data);if(activeView!=='generalization')$('updated').textContent='기록 내보낸 시각 '+stamp(data.generated_at);}
@@ -432,7 +483,7 @@ async function refresh() {
 function download(kind) {
   if(!snapshot?.epochs?.length)return;let content,type;
   if(kind==='json'){content=JSON.stringify({generated_at:snapshot.generated_at,run_name:snapshot.run_name,plan:snapshot.plan,epochs:snapshot.epochs,best:snapshot.best,termination:snapshot.termination,final_tests:snapshot.final_tests},null,2);type='application/json';}
-  else{const rows=[['epoch','updates','train_loss','validation_loss','successes','attempts','valid_action_rate','phase_balanced_translation_error_mm','gripper_error_rate'],...snapshot.epochs.map(r=>[r.epoch,r.global_step,r.training?.epoch_mean_loss,r.validation?.mean_loss,r.validation_successes,r.validation_attempts,r.validation?.valid_action_rate,r.validation?.macro_translation_error_mm,r.validation?.gripper_error_rate])];content='\ufeff'+rows.map(row=>row.map(value=>value==null?'':String(value)).join(',')).join('\r\n');type='text/csv;charset=utf-8';}
+  else{const rows=[['epoch','updates','train_loss','validation_loss','successes','attempts','valid_action_rate','phase_balanced_translation_error_mm','gripper_error_rate','goal_overlap_count','goal_overlap_confirmed','goal_overlap_unresolved'],...snapshot.epochs.map(r=>[r.epoch,r.global_step,r.training?.epoch_mean_loss,r.validation?.mean_loss,r.validation_successes,r.validation_attempts,r.validation?.valid_action_rate,r.validation?.macro_translation_error_mm,r.validation?.gripper_error_rate,r.goal_overlap_count,r.goal_overlap_confirmed,r.goal_overlap_unresolved])];content='\ufeff'+rows.map(row=>row.map(value=>value==null?'':String(value)).join(',')).join('\r\n');type='text/csv;charset=utf-8';}
   const url=URL.createObjectURL(new Blob([content],{type})),anchor=el('a');anchor.href=url;anchor.download=`piper-${selectedRun}-epoch-metrics.${kind}`;anchor.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 $('refresh').addEventListener('click',refresh);$('chart-metric').addEventListener('change',renderChart);$('download-csv').addEventListener('click',()=>download('csv'));$('download-json').addEventListener('click',()=>download('json'));$('test-group-filter')?.addEventListener('change',()=>{if(testSnapshot)renderGeneralization(testSnapshot);});$('test-state-filter')?.addEventListener('change',()=>{if(testSnapshot)renderGeneralization(testSnapshot);});setInterval(()=>{if($('auto-refresh').checked&&!document.hidden)refresh();},30000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('auto-refresh').checked)refresh();});initLowLrAnalysis();initLossAnalysis();const requestedView=new URLSearchParams(location.search).get('view');useView(availableViews.includes(requestedView)?requestedView:'epochs');refresh();
