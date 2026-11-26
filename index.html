@@ -34,6 +34,13 @@ h1,h2,h3{font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:0}h1{font-
 .analysis-media .analysis-heading{min-height:46px;align-items:baseline;margin-bottom:12px}.analysis-media .analysis-heading button{font-size:12px;flex-shrink:0}.analysis-media img{display:block;width:100%;height:clamp(260px,28vw,440px);object-fit:contain;background:var(--sidebar)}.analysis-media figcaption p{max-width:none;margin:12px 0 0;word-break:keep-all}.analysis-media figcaption .hint{margin-top:8px}.analysis-media-error{color:var(--warning);font-size:12px}
 .analysis-copy .report-rows{margin-top:20px}.analysis-copy .report-row{display:grid;grid-template-columns:180px minmax(0,1fr);gap:28px;padding:22px 0;border-bottom:1px solid var(--rule)}.analysis-copy .report-row h3{font-size:16px;margin:0}.analysis-copy .report-row p{font-size:15px;line-height:1.8;margin:0;max-width:none}.analysis-copy .report-row p+p{margin-top:8px}.analysis-copy .result-emphasis{color:var(--accent)}
 @media(max-width:800px){.analysis-copy .report-row{grid-template-columns:1fr;gap:8px;padding:18px 0}}
+.e10-outcomes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:0 0 24px;padding:13px 0 18px;border-block:1px solid var(--rule)}
+.e10-outcomes dt{font-size:13px;color:var(--muted)}.e10-outcomes dd{margin:3px 0 0;font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums}.e10-outcomes dd small{font-size:14px;color:var(--muted);font-weight:400}
+.e10-evidence .analysis-heading{min-height:0;margin:0 0 12px}.e10-evidence .analysis-heading h3{max-width:none}
+.e10-frames,.e10-clip{width:100%;height:clamp(198px,20vw,290px);background:var(--sidebar)}
+.e10-frames{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px}.e10-frames>div{display:grid;grid-template-rows:minmax(0,1fr) auto;min-width:0}.e10-frames .crop{overflow:hidden;background:#dedede}.e10-frames img{display:block;width:100%;height:100%;object-fit:contain;transform:scale(1.65);transform-origin:36% 50%}.e10-frames span{padding:4px 8px;font-size:12px;color:var(--muted);text-align:center}
+.e10-clip{display:block;object-fit:contain}.e10-evidence figcaption{margin-top:12px;word-break:keep-all;line-height:1.65}.e10-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px}
+@media(max-width:700px){.e10-outcomes{gap:8px}.e10-outcomes dd{font-size:22px}.e10-outcomes dt{font-size:12px;word-break:keep-all}}
 </style>
 </head>
 <body>
@@ -108,6 +115,38 @@ h1,h2,h3{font-weight:600;line-height:1.4;letter-spacing:-.02em;margin:0}h1{font-
     <p class="hint test-note">실제 초기 이미지가 저장되기 전에는 고정 장면의 평면 배치도식을 표시합니다. 완료된 장면에서 최종 이미지와 동작 GIF를 열 수 있습니다. GIF에는 마지막 정착 검사가 포함되지 않으며 결과 판정에는 해당 검사가 포함됩니다. 5개씩 짝지은 탐색 시험이며, 이 결과로 모델을 다시 선택하지 않습니다.</p>
   </section>
   <footer class="workspace-footer"><p>Epoch 비교는 학습과 평가를 모두 마친 지표만 표시합니다. 별도 35개 상황 평가는 확정된 장면별 결과를 보여줍니다.</p></footer>
+<template id="diverse-analysis-template">
+  <div class="section-head"><div><h2>실험 결과 분석</h2><p>다양한 장면 · 5e-5 · Epoch 10의 검증 20개 장면</p></div></div>
+  <dl class="e10-outcomes" aria-label="같은 검증 20개 장면에서 측정한 결과">
+    <div><dt>80mm 넘게 들기</dt><dd>14 <small>/ 20</small></dd></div>
+    <div><dt>목표에 걸쳐 놓기</dt><dd>12 <small>/ 20</small></dd></div>
+    <div><dt>완전 성공</dt><dd>7 <small>/ 20</small></dd></div>
+  </dl>
+  <div class="analysis-grid e10-evidence">
+    <figure class="chart-panel analysis-figure">
+      <div class="analysis-heading"><h3>장면 06 · 화면에서는 겹쳐 보인 집게와 큐브</h3></div>
+      <div class="e10-frames">
+        <div><div class="crop"><img src="media/12a4606dcd38fadf753754fc.png" width="256" height="256" alt="집게가 처음 닫힐 때 초록 큐브가 두 손가락 사이에 있는 듯 보이는 장면"></div><span>9.8초 · 첫 닫기</span></div>
+        <div><div class="crop"><img src="media/07c3296c942bbc5f0a2870e9.png" width="256" height="256" alt="빈 집게가 올라가고 같은 자리에 남아 있는 초록 큐브"></div><span>11.6초 · 빈 집게 상승</span></div>
+      </div>
+      <figcaption>고정 사선 카메라에서 집게와 큐브의 중심은 약 <strong>2픽셀</strong> 차이로 보였습니다. 같은 순간 실제 수평거리는 <strong>52.6mm</strong>였습니다. 한 변이 40mm인 큐브 옆에서 집게가 닫힌 셈입니다.</figcaption>
+    </figure>
+    <figure class="chart-panel analysis-figure">
+      <div class="analysis-heading"><h3>장면 10 · 다시 닫을 때 얼마나 가까워졌을까?</h3></div>
+      <video class="e10-clip" controls playsinline preload="none" poster="media/0ed3e34f4694423bad2ea1c4.png" src="media/c692bf6a215bf863c2c883bb.mp4" aria-label="장면 10의 5.0~12.8초 구간. 집게가 초록 큐브 옆에서 열리고 다시 닫히는 실제 평가 영상"></video>
+      <figcaption>처음 세 번 집게를 닫을 때 큐브 중심까지 남은 수평거리는 <strong>52.4 → 51.4 → 50.3mm</strong>였습니다. 전체 350번의 행동 중 집게를 19번 다시 열었지만, 큐브 중심은 최고 28.1mm에 머물렀습니다.</figcaption>
+    </figure>
+  </div>
+  <div class="analysis-copy"><div class="report-rows">
+    <section class="report-row"><h3>왜 배치를 넓혔나</h3><div><p>이전 모델은 익숙한 배치에서 20/20을 달성했지만, 큐브를 옮겨 놓자 원래 자리 근처에서 집게를 닫았습니다. 이번에는 <strong>대상 큐브의 좌우 위치 범위를 2.0cm에서 35.4cm로</strong> 넓혔습니다. 팔의 시작 자세와 목표 위치를 바꾸고, 색이 다른 큐브 1~3개 중 지시받은 큐브를 옮기는 시연 200편을 만들었습니다.</p></div></section>
+    <section class="report-row"><h3>학습과 실제 조작</h3><div><p>같은 200편으로 처음 시도한 학습률 5e-4·누적 16은 두 번의 검증에서 모두 0/20이었습니다. 학습률 5e-5·누적 2로 새로 시작하자 학습 loss는 10 epochs 동안 <strong>1.2133에서 0.1021로</strong> 매번 낮아졌습니다. 이 값은 시연의 한 프레임에서 정답 행동 토큰을 얼마나 잘 예측했는지 나타냅니다.</p><p>실제 조작에서는 한 번 빗나가면 다음에 보는 화면도 달라집니다. 같은 기준으로 평가한 <strong>epoch 5와 10은 모두 7/20</strong>이었지만, 두 번 다 성공한 장면은 3개였습니다. 나머지는 네 장면에서 새로 성공하고 다른 네 장면에서 다시 실패했습니다.</p></div></section>
+    <section class="report-row"><h3>끝까지 옮겼는가</h3><div><p>목표에 걸친 12개에는 완전 성공 7개가 포함됩니다. 나머지 5개 중 <strong>3개는 내려놓고 물러났지만 목표 중심에서 25mm 이상 벗어났고</strong>, 2개는 손끝의 목표 높이가 허용 범위를 넘어 실행이 끝났습니다. 위의 두 장면은 그보다 앞선 단계인 <strong>집기</strong>에서 막힌 사례입니다.</p></div></section>
+    <section class="report-row"><h3 class="result-emphasis">다음 실험</h3><div><p>모델은 행동할 때마다 새 영상을 받습니다. 다만 200편의 전문가 시연에서는 모두 한 번 닫아 옮긴 뒤 열었고, <strong>놓친 뒤 어디로 얼마나 움직여 다시 잡는지</strong> 보여주는 예가 없었습니다.</p><p>다음에는 배치별 시연 수를 늘리고, 빈 집게를 열어 위치를 고친 뒤 다시 잡는 시연을 추가하려 합니다. 같은 검증 장면에서 두 변경의 효과를 각각 비교하고, <strong>첫 파지 실패 후 다시 잡은 비율</strong>과 <strong>목표까지 옮긴 비율</strong>을 함께 보겠습니다.</p></div></section>
+  </div>
+  <details><summary>측정 기준과 해석 범위</summary><p class="hint">매 epoch 같은 검증 장면 20개를 사용했습니다. 목표 걸침은 종료 시 대상 큐브의 바닥면이 테이블 높이 1mm 이내에 있고, 위에서 본 큐브와 목표 사각형이 양의 면적으로 겹친 경우입니다. 완전 성공에는 들기·정착·그리퍼 열기·후퇴 등 전체 조건이 적용됩니다.</p><p class="hint">장면 06의 픽셀 간격은 원본 256×256 영상에 두 중심을 투영한 값입니다. 수평거리는 시뮬레이터 좌표로 계산했습니다. 장면 10에서 기록한 열기·닫기 횟수는 명령 전환 횟수입니다. 카메라 시점을 바꿨을 때의 효과와 복구 시연을 추가했을 때의 효과는 후속 실험에서 확인할 가설입니다. 첫 두 학습 설정에서는 학습률과 누적 수를 함께 바꿨습니다.</p></details>
+  <nav class="e10-links" aria-label="실험 3의 평가 기록"><a href="?run=diverse200&amp;view=final">20개 검증 장면 보기</a><a href="?run=diverse200&amp;view=generalization">별도 30개 상황 평가 보기</a></nav>
+  </div>
+</template>
 <template id="low-lr-analysis-template">
   <div class="section-head"><div><h2>실험 결과 분석</h2><p>초기 데이터 · 5e-5 · PiPER 조작에는 성공했지만, 배치 변화에 취약했던 모델</p></div></div>
   <div class="analysis-grid low-lr-comparison">
@@ -148,7 +187,7 @@ function table(headings, rows, className, label) {
   rows.forEach(row => { const tr = el('tr'); row.forEach((value,index) => { const td = el(index ? 'td' : 'th'); if (!index) td.scope='row'; td.append(value instanceof Node ? value : document.createTextNode(value)); tr.append(td); }); body.append(tr); });
   node.append(caption,head,body); wrap.append(node); return wrap;
 }
-const availableViews=selectedRun==='diverse200'?['epochs','final','generalization']:selectedRun==='5e-5'?['epochs','generalization','analysis']:['epochs','analysis'];
+const availableViews=selectedRun==='diverse200'?['epochs','final','generalization','analysis']:selectedRun==='5e-5'?['epochs','generalization','analysis']:['epochs','analysis'];
 for(const button of document.querySelectorAll('[data-view]'))button.hidden=!availableViews.includes(button.dataset.view);
 if(selectedRun==='diverse200'){
   $('tab-generalization').textContent='30개 상황 평가';
@@ -178,6 +217,10 @@ function popupMedia(holder, url, label, video=false){
 function useView(view, focus = false) {
   if(!availableViews.includes(view))view='epochs';
   activeView = view;
+  if(selectedRun==='diverse200' && view==='analysis' && !$('view-analysis').querySelector('.e10-clip')){
+    $('view-analysis').replaceChildren($('diverse-analysis-template').content.cloneNode(true));
+    document.addEventListener('visibilitychange',syncAnalysisMedia);
+  }
   document.querySelectorAll('[data-view]').forEach(button => { const chosen = button.dataset.view === view; button.setAttribute('aria-selected',String(chosen)); button.tabIndex = chosen ? 0 : -1; if (chosen && focus) button.focus(); });
   document.querySelectorAll('.view').forEach(panel => panel.hidden = panel.id !== `view-${view}`);
   const url=new URL(location.href);url.searchParams.set('view',view);history.replaceState(null,'',url);
@@ -208,6 +251,9 @@ function renderLossAnalysis() {
   $('loss-analysis-caption').textContent=full?'첫 epoch 전체 8,740회. 점선은 약 2,578회의 급등 구간, 표시된 점은 7,536회의 최대 순간 loss입니다.':'첫 epoch의 급등 전후를 확대했습니다. 점선은 약 2,578회, 표시된 점은 2,579회의 순간 loss 10.836입니다. 전체 구간도 선택해 볼 수 있습니다.';
 }
 function syncAnalysisMedia() {
+  if(selectedRun==='diverse200' && (activeView!=='analysis' || document.hidden)){
+    $('view-analysis').querySelector('video')?.pause();
+  }
   if(selectedRun!=='5e-5')return;
   for(const img of document.querySelectorAll('#view-analysis img[data-gif]')){
     if(!img.hasAttribute('src')&&activeView!=='analysis')continue;
